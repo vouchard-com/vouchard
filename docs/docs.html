@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docs — Vouchard CLI, CI, Self-Hosting &amp; JSON Reference</title>
+  <meta name="description" content="Operational guidelines for Vouchard: ideal setup, CLI vs Postgres vs BYO-LLM capability matrix, sample --json outputs, exit codes, and dbt meta conventions." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#090b0e" />
+  <link rel="canonical" href="https://vouchard.com/docs.html" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Vouchard" />
+  <meta property="og:url" content="https://vouchard.com/docs.html" />
+  <meta property="og:title" content="Docs — Vouchard CLI, CI, Self-Hosting &amp; JSON Reference" />
+  <meta property="og:description" content="Ideal setup, capability matrix, sample --json outputs, exit codes, and dbt schema.yml meta conventions." />
+  <meta property="og:image" content="https://vouchard.com/logo.png" />
+
+  <style>
+    :root {
+      --bg: #090b0e;
+      --surface: #11151b;
+      --surface-2: #171c24;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --ink: #f4f6f8;
+      --muted: #93a0b2;
+      --accent: #0ea56e;
+      --accent-hover: #10b981;
+    }
+    * { box-sizing: border-box; }
+    html, body { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: "SF Mono", Consolas, "Liberation Mono", Menlo, monospace; }
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(9, 11, 14, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1140px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between; height: 64px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 14px; color: var(--muted); }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); text-decoration: none; }
+
+    .docs-hero { padding: 52px 0 36px; border-bottom: 1px solid var(--border); }
+    .eyebrow {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; margin: 0 0 12px; }
+    .lead { color: var(--muted); font-size: 16px; max-width: 680px; margin: 0 0 20px; }
+    .toc { display: flex; flex-wrap: wrap; gap: 10px; }
+    .toc a {
+      font-size: 13px; color: #cbd5e1; background: var(--surface);
+      border: 1px solid var(--border-strong); padding: 6px 12px; border-radius: 999px;
+    }
+    .toc a:hover { border-color: var(--accent); text-decoration: none; }
+
+    section.doc-sec { padding: 48px 0; border-bottom: 1px solid var(--border); }
+    h2 { font-size: 24px; letter-spacing: -0.02em; margin: 0 0 12px; }
+    h3 { font-size: 17px; margin: 28px 0 10px; color: #e2e8f0; }
+    p { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
+
+    .table-wrap {
+      overflow-x: auto; border: 1px solid var(--border-strong);
+      border-radius: 10px; background: var(--surface); margin: 14px 0 20px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-2); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #cbd5e1; }
+    tr:last-child td { border-bottom: none; }
+    td code { background: rgba(255, 255, 255, 0.07); padding: 2px 6px; border-radius: 4px; font-size: 12.5px; color: #a7f3d0; }
+
+    .code-box {
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 10px; padding: 16px 18px; overflow-x: auto; margin: 10px 0 20px;
+    }
+    .code-box pre { margin: 0; font-size: 12.5px; line-height: 1.6; color: #dbe2ec; }
+
+    .callout {
+      background: rgba(14, 165, 110, 0.08); border-left: 3px solid var(--accent);
+      padding: 14px 16px; border-radius: 6px; font-size: 14px; color: #cbd5e1; margin: 16px 0;
+    }
+
+    footer { padding: 32px 0; font-size: 13px; color: var(--muted); }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+
+    @media (max-width: 640px) {
+      .container, .nav { padding: 0 16px; }
+      .nav-links { gap: 14px; font-size: 13px; }
+      th, td { padding: 10px; font-size: 12.5px; }
+      .code-box pre { font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="/" aria-label="Home" style="display:inline-flex;align-items:center;">
+        <img src="/logo.png" alt="Vouchard logo" width="36" height="36" style="display:block;object-fit:contain;" />
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/docs.html" class="active">Docs</a>
+        <a href="/about.html">About</a>
+        <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="docs-hero">
+      <div class="container">
+        <span class="eyebrow">Documentation &amp; Guidelines</span>
+        <h1>Vouchard Docs</h1>
+        <p class="lead">
+          Operational guidelines for running Vouchard in your dbt repository: when to run each command, what changes when you add Postgres or a BYO-LLM key, and exact <code>--json</code> payloads for automation.
+        </p>
+        <div class="toc">
+          <a href="#ideal-setup">1. Ideal Setup &amp; Cadence</a>
+          <a href="#capability-matrix">2. Capability Matrix</a>
+          <a href="#json-outputs">3. Sample JSON Outputs</a>
+          <a href="#exit-codes">4. Exit Codes &amp; Boundaries</a>
+          <a href="#dbt-meta">5. dbt meta Conventions</a>
+        </div>
+      </div>
+    </div>
+
+    <section id="ideal-setup" class="doc-sec">
+      <div class="container">
+        <h2>1. Ideal Setup &amp; When to Run What</h2>
+        <p>Vouchard is designed around a post-merge workflow: never block a PR author waiting on a metric owner; instead, parse diffs after merge and expose verified claims to AI agents.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>When</th><th>Command / Action</th><th>What It Does</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Day 1 (once, local)</strong></td>
+                <td><code>vow init --paths models,docs</code><br /><code>vow ingest</code><br /><code>vow verify C-1001</code></td>
+                <td>Scans fragmented <code>schema.yml</code> folders, creates draft claims in <code>claims/</code>, and records initial human approval.</td>
+              </tr>
+              <tr>
+                <td><strong>Every merge to <code>main</code></strong></td>
+                <td>GitHub <code>drift-action@v1</code><br />(<code>vow drift --before ... --after ... --json</code>)</td>
+                <td>Compares <code>HEAD~1</code> vs <code>HEAD</code> dbt manifests post-merge. Flags numeric, SQL logic, and description changes without blocking PRs.</td>
+              </tr>
+              <tr>
+                <td><strong>Weekly / on drift</strong></td>
+                <td><code>vow claims --stale</code><br /><code>vow verify &lt;id&gt; --manifest target/manifest.json</code></td>
+                <td>Lists stale/expired claims and re-verifies them against current SQL (flagging numeric/date contradictions if found).</td>
+              </tr>
+              <tr>
+                <td><strong>AI assistant queries</strong></td>
+                <td><code>vow mcp --dir claims</code></td>
+                <td>Runs a zero-cost local stdio MCP server so Claude, Cursor, or Windsurf read human-vouched facts before answering.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Recommended Post-Merge GitHub Action (<code>.github/workflows/vouchard-drift.yml</code>)</h3>
+        <div class="code-box">
+          <pre>name: vouchard-drift
+on:
+  push:
+    branches: [main]
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - run: git show HEAD~1:target/manifest.json &gt; /tmp/baseline.json
+      - uses: vouchard-com/vouchard/oss/action/drift-action@v1
+        with:
+          manifest: target/manifest.json
+          baseline: /tmp/baseline.json
+          claims: claims</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="capability-matrix" class="doc-sec">
+      <div class="container">
+        <h2>2. Capability Matrix: CLI vs. Postgres vs. BYO-LLM</h2>
+        <p>The deterministic core works with zero database and zero LLM. Add the self-hosted Postgres dashboard or a BYO-LLM key only when you need them.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Capability</th><th>CLI Only (Default)</th><th>+ Self-Hosted Dashboard (Postgres)</th><th>+ BYO-LLM Key (Optional)</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Cost &amp; infra</strong></td>
+                <td>$0 · local files (<code>claims/*.claim.yaml</code>)</td>
+                <td>$0 · <code>docker compose up -d --build</code></td>
+                <td>User's own Anthropic / OpenAI / Ollama key</td>
+              </tr>
+              <tr>
+                <td><strong><code>schema.yml</code> → drafts</strong></td>
+                <td><code>vow ingest</code> (multi-folder + <code>dbt_project.yml</code>)</td>
+                <td>Web upload (<code>/upload</code>) + bulk approve (<code>/drafts</code>)</td>
+                <td>Same + <code>vow extract</code> from PRDs / markdown docs</td>
+              </tr>
+              <tr>
+                <td><strong>SQL &amp; definition drift</strong></td>
+                <td><code>vow drift --json</code> (AST + description hash)</td>
+                <td>Manifest upload + GitHub push webhook + drift history</td>
+                <td>100% deterministic (no LLM needed)</td>
+              </tr>
+              <tr>
+                <td><strong>Contradiction checks</strong></td>
+                <td><code>vow verify --manifest</code> (durations, <code>datediff</code>, <code>dateadd</code>, <code>$</code>, <code>%</code>)</td>
+                <td>Conflict badges + interactive resolution modal</td>
+                <td>100% rules-based (no LLM needed)</td>
+              </tr>
+              <tr>
+                <td><strong>Freshness SLOs</strong></td>
+                <td><code>vow claims --stale</code></td>
+                <td>Daily SLO cron + coverage % metric</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td><strong>AI agent context</strong></td>
+                <td><code>vow mcp --dir claims</code> (stdio MCP)</td>
+                <td>Same (local YAML) or hosted API token</td>
+                <td>—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="json-outputs" class="doc-sec">
+      <div class="container">
+        <h2>3. Sample <code>--json</code> Outputs for Key Scenarios</h2>
+        <p>Use <code>--json</code> on CLI commands to pipe structured output into Slack alerts, CI summaries, or custom scripts.</p>
+
+        <h3>A. <code>vow lint claims/ --manifest target/manifest.json --json</code></h3>
+        <div class="code-box">
+          <pre>{
+  "ok": true,
+  "errors": 0,
+  "warnings": 1,
+  "results": [
+    {
+      "file": "claims/fct-orders-a1b2c3.claim.yaml",
+      "claim_id": "C-1001",
+      "domain": "customer",
+      "owner": "data-platform@company.com",
+      "status": "warn",
+      "errors": [],
+      "warnings": ["SLO stale (4 days over)"]
+    }
+  ]
+}</pre>
+        </div>
+
+        <h3>B. <code>vow drift --before base.json --after target/manifest.json --claims claims/ --json</code></h3>
+        <div class="code-box">
+          <pre>{
+  "ok": false,
+  "claims": [
+    {
+      "claim_id": "C-1042",
+      "statement": "Active customer = placed order in last 90 days",
+      "status": "stale",
+      "stale_reason": "numeric_changed",
+      "severity": "critical",
+      "drift": {
+        "artifact": "model.ethos_dbt_mart.fct_orders",
+        "changeType": "numeric",
+        "diffSummary": "numeric threshold changed",
+        "oldValue": 90.0,
+        "newValue": 60.0,
+        "column": "days_since_order"
+      }
+    }
+  ],
+  "summary": { "numeric": 1, "cosmetic": 1 }
+}</pre>
+        </div>
+
+        <h3>C. <code>vow verify C-1001 --dir claims/ --json</code></h3>
+        <div class="code-box">
+          <pre>{
+  "ok": true,
+  "claim_id": "C-1001",
+  "last_verified_at": "2026-12-19T10:45:00Z",
+  "file": "claims/fct-orders-a1b2c3.claim.yaml"
+}</pre>
+        </div>
+
+        <h3>D. <code>vow mcp</code> — <code>list_verified_claims</code> tool response</h3>
+        <div class="code-box">
+          <pre>[
+  {
+    "claim_id": "C-1001",
+    "statement": "Order facts, filtered to active customers in the last 90 days.",
+    "domain": "customer",
+    "owner": "data-platform@company.com",
+    "status": "fresh",
+    "last_verified_at": "2026-12-19T10:45:00Z",
+    "freshness_slo_days": 30,
+    "depends_on": [
+      { "type": "dbt_model", "external_id": "model.ethos_dbt_mart.fct_orders" }
+    ]
+  }
+]</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="exit-codes" class="doc-sec">
+      <div class="container">
+        <h2>4. Exit Codes &amp; Honest Scope Boundaries</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Exit Code</th><th>Meaning</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>0</code></td><td>Clean — all claims valid, or no non-cosmetic drift found, or claim verified.</td></tr>
+              <tr><td><code>1</code></td><td>Action needed — validation error in <code>lint</code>, non-cosmetic drift in <code>drift</code>, or open numeric conflict in <code>verify</code>.</td></tr>
+              <tr><td><code>2</code></td><td>Usage / input error — missing <code>claims/</code> directory, invalid JSON manifest, or missing file path.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout">
+          <strong>What each command checks:</strong> <code>vow lint</code> validates YAML schema and confirms <code>depends_on</code> targets exist in <code>manifest.json</code>. <code>vow drift</code> detects SQL AST and description changes between two manifests. <code>vow verify --manifest</code> checks numeric, duration, <code>datediff</code>/<code>dateadd</code>, <code>$</code>, and <code>%</code> thresholds against current SQL.
+        </div>
+      </div>
+    </section>
+
+    <section id="dbt-meta" class="doc-sec" style="border-bottom:none;">
+      <div class="container">
+        <h2>5. dbt <code>schema.yml</code> <code>meta</code> Conventions</h2>
+        <p>Add optional <code>meta</code> keys in your dbt YAML files so <code>vow ingest</code> automatically assigns owners, domains, and freshness SLOs:</p>
+        <div class="code-box">
+          <pre>version: 2
+models:
+  - name: fct_orders
+    description: "Order facts, filtered to active customers in the last 90 days."
+    meta:
+      owner: data-platform@company.com
+      domain: customer
+      vouchard:
+        slo_days: 30
+    columns:
+      - name: days_since_order
+        description: "Days since the customer's most recent order; active if &lt;= 90."</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img src="/logo.png" alt="Vouchard logo" width="24" height="24" style="display:block;object-fit:contain;" />
+        <span>Apache 2.0 · Free, Self-Hosted &amp; BYO-LLM</span>
+      </div>
+      <div style="display:flex;gap:20px;">
+        <a href="/">Home</a>
+        <a href="/about.html">About</a>
+        <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
