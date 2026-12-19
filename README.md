@@ -38,9 +38,7 @@ schema.yml / PR diff ──► draft claims ──► human approves (vouches)
 - **Conflict Detection (Rules-Only)**: Detects mismatches between a claim's stated numbers (e.g., `"last 90 days"`) and the underlying SQL (`days_since_order <= 60`), surfacing a resolution dialog on verify.
 - **Freshness SLOs**: Tracks `last_verified_at` against per-claim SLOs (`fresh` → `stale` → `expired`), with optional auto-retirement.
 - **BYO-LLM (Optional)**: Bring your own **Anthropic**, **OpenAI**, or **Ollama** key to extract draft claims from PRDs/docs (`vow extract`). The deterministic core works with **zero LLM**.
-- **Two-Lane GitHub Actions**:
-  - `lint-action` (pre-merge gate): fails PRs on malformed claims or broken `depends_on` references.
-  - `drift-action` (post-merge sensor): detects drift after merge and notifies owners without blocking PR authors.
+- **Post-Merge GitHub Action (`drift-action`)**: Detects SQL &amp; description drift after merge and notifies owners without blocking PRs.
 
 ---
 
@@ -84,30 +82,16 @@ vow --help
 | `vow claims [--stale] [--drafts] [--json]` | List local claims and their freshness status |
 | `vow verify <claim_id> [--accept-artifact] [--force] [--token <k>]` | Verify a claim locally (rewrites `last_verified_at` in YAML) or against the hosted API |
 | `vow extract --from <doc.md> --out claims/ [--max 20]` | Extract draft claims from markdown/PRDs using your BYO-LLM adapter |
+| `vow mcp [--dir claims]` | Run a zero-cost local stdio MCP server exposing verified claims to AI tools |
 
 ---
 
-## GitHub Actions
+## GitHub Actions (Post-Merge)
 
-Use the two-lane CI pattern in your dbt repository:
-
-```yaml
-# .github/workflows/vouchard-lint.yml (Pre-merge gate)
-on: [pull_request]
-jobs:
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: vouchard-com/vouchard/oss/action/lint-action@main
-        with:
-          manifest: target/manifest.json
-          claims: claims
-          fail-on-error: "true"
-```
+Run `drift-action` on merge to `main` so PR authors are never blocked:
 
 ```yaml
-# .github/workflows/vouchard-drift.yml (Post-merge sensor)
+# .github/workflows/vouchard-drift.yml
 on:
   push:
     branches: [main]

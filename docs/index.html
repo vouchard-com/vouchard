@@ -358,14 +358,11 @@ docker compose up -d --build</pre>
             <span>dbt-analytics · main</span>
           </div>
           <pre><span class="t-cmd">$ vow drift --before .vow/baseline.json --after target/manifest.json</span>
+  C-1042   numeric              model.fct_orders  <span class="t-crit">[CRITICAL]</span>
+  C-1044   definition_changed   model.fct_orders  <span class="t-high">[HIGH]</span>
+  C-1050   cosmetic             model.fct_orders  <span class="t-dim">[LOW]</span>
 
-  CLAIM    CHANGE              DETAIL                          SEVERITY
-  C-1042   numeric             fct_orders days: 90 → 60        <span class="t-crit">CRITICAL</span>
-  C-1044   definition_changed  fct_orders days_since_order     <span class="t-high">HIGH</span>
-                               "active if &lt;= 90" → "&lt;= 60"
-  C-1050   cosmetic            fct_orders tags edited          <span class="t-dim">LOW (auto-verified)</span>
-
-  2 claims need review · 1 cosmetic ignored</pre>
+  2 drifts need review · 1 cosmetic ignored</pre>
         </div>
         <p style="font-size:13px;color:var(--muted);margin:0;">
           <strong>Supported SQL dialects:</strong> <code>postgres</code>, <code>snowflake</code>, <code>bigquery</code>, <code>duckdb</code> (via <code>sqlglot</code>).
