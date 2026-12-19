@@ -175,26 +175,9 @@
         <div class="terminal">
           <div class="terminal-bar">
             <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
-            <span>dbt-analytics · main</span>
+            <span>Vouchard Dashboard · Drift &amp; Verification</span>
           </div>
-          <pre><span class="t-cmd">$ pip install "git+https://github.com/vouchard-com/vouchard.git#subdirectory=oss"</span>
-<span class="t-cmd">$ vow ingest --from models/marts/fct_orders.yml --out claims/</span>
-  <span class="t-ok">wrote</span>    claims/fct_orders-days_since_order.claim.yaml  <span class="t-dim">(approval=draft)</span>
-
-<span class="t-cmd">$ vow drift --before .vow/baseline.json --after target/manifest.json</span>
-  C-1042   numeric             fct_orders days: 90 → 60     <span class="t-crit">CRITICAL</span>
-  C-1044   definition_changed  fct_orders days_since_order  <span class="t-high">HIGH</span>
-  C-1050   cosmetic            fct_orders tags edited       <span class="t-dim">LOW (auto-verified)</span>
-
-  2 claims need verification · 1 cosmetic ignored</pre>
-        </div>
-
-        <div class="terminal" style="margin-top: 32px;">
-          <div class="terminal-bar">
-            <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
-            <span>Dashboard walkthrough · connect → approve → drift → verify</span>
-          </div>
-          <video src="/demo.mp4" controls autoplay loop muted playsinline style="display:block;width:100%;max-height:540px;background:#0b0d10;"></video>
+          <img src="/demo.gif" alt="Vouchard dashboard walkthrough" style="display:block;width:100%;height:auto;background:#0b0d10;" />
         </div>
       </div>
     </section>

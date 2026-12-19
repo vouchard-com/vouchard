@@ -56,34 +56,14 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <div className="mt-14 rounded-xl border border-slate-800 bg-[#12161b] p-5 font-mono text-xs text-slate-300 shadow-2xl">
-          <div className="mb-3 flex gap-2">
+        <div className="mt-14 overflow-hidden rounded-xl border border-slate-800 bg-[#12161b] shadow-2xl">
+          <div className="flex items-center gap-2 border-b border-slate-800 px-4 py-2.5 text-xs text-slate-400">
             <span className="h-2.5 w-2.5 rounded-full bg-red-500/70" />
             <span className="h-2.5 w-2.5 rounded-full bg-amber-500/70" />
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/70" />
+            <span className="ml-2">Vouchard Dashboard · Drift &amp; Verification</span>
           </div>
-          <pre className="overflow-x-auto leading-relaxed">{`$ vow ingest --from models/marts/fct_orders.yml --out claims/
-  wrote    claims/fct_orders-days_since_order.claim.yaml  (approval=draft)
-
-$ vow drift --before .vow/baseline.json --after target/manifest.json
-  C-1042   numeric             fct_orders days: 90 → 60     CRITICAL
-  C-1044   definition_changed  fct_orders days_since_order  HIGH
-  1 cosmetic ignored · 2 claims need verification`}</pre>
-        </div>
-
-        <div className="mt-8 overflow-hidden rounded-xl border border-slate-800 bg-[#12161b] shadow-2xl">
-          <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2.5 text-xs text-slate-400">
-            <span>Dashboard walkthrough · connect → approve → drift → verify</span>
-          </div>
-          <video
-            src="/demo.mp4"
-            controls
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="block w-full bg-[#0b0d10]"
-          />
+          <img src="/demo.gif" alt="Vouchard dashboard walkthrough" className="block w-full bg-[#0b0d10]" />
         </div>
       </main>
     </div>
