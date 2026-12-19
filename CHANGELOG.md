@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to Vouchard will be documented in this file.
+
+## [0.1.0] - 2026-12-19
+
+### Added
+- **Claim Spec (`vouchard.spec`)**: JSON Schema (`claim.schema.json`) and `validate_claim()` for `*.claim.yaml` files.
+- **Schema.yml Ingest (`vouchard.schema_yml`)**: `parse_schema_yml()` to turn dbt model and column descriptions into draft claims.
+- **Manifest Parser (`vouchard.parser`)**: `parse_manifest()` extracting dbt models, tests, refs, and sources from `manifest.json`.
+- **SQL Hasher (`vouchard.sql_hash`)**: `sqlglot`-based AST hasher producing 6 independent hashes (`canonical`, `schema`, `logic`, `description`, `meta`, `dep`) plus numeric literal extraction.
+- **Drift Engine (`vouchard.drift`)**: Classifies changes into `numeric`, `definition_changed`, `schema`, `logic`, `dependency`, or `cosmetic`.
+- **Freshness Engine (`vouchard.freshness`)**: Evaluates `last_verified_at` against per-claim SLOs (`fresh` / `stale` / `expired`).
+- **Duplicate & Conflict Detection (`vouchard.duplicates`, `vouchard.conflicts`)**: Trigram similarity + rules-only `numeric_mismatch` and `cross_source` conflict detection.
+- **`vow` CLI**: `init`, `ingest`, `lint`, `drift`, `claims`, `verify`, and `extract` (optional BYO-LLM).
+- **GitHub Actions**: Two-lane CI (`lint-action` pre-merge gate + `drift-action` post-merge sensor).
+- **Self-Hosted Dashboard (`app/` + `oss/service/`)**: Next.js 14 dashboard, FastAPI core service, and Docker Compose setup.
+
+### Known Limits
+- Deterministic core works with zero LLM; `vow extract` requires a user-supplied Anthropic, OpenAI, or Ollama key.
+- No hosted billing / Stripe checkout in v0.1.0.
+- Focused on dbt (`schema.yml` + `manifest.json`) — Slack, Notion, and Confluence connectors are post-MVP.
