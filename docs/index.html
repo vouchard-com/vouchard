@@ -647,7 +647,6 @@
       </a>
       <nav class="nav-links">
         <a href="/features.html">Features</a>
-        <a href="#getting-started">Getting Started</a>
         <a href="/docs.html">Docs</a>
         <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank"
           rel="noopener noreferrer">Changelog</a>
@@ -786,59 +785,6 @@ docker compose up -d --build</pre>
               <pre><span style="color:#93a0b2;">User:</span> "How do we define MRR?"
 <span style="color:#c084fc;">AI → vouchard.search_claims("MRR")</span>
 <span style="color:#e2e8f0;">"Excludes setup fees &amp; refunds (vouched by @finance)"</span></pre>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="getting-started" class="band">
-      <div class="container">
-        <div class="sec-head">
-          <span class="pill">2-Minute Onboarding</span>
-          <h2>Getting started</h2>
-          <p class="sec-lead">Start with the CLI in your dbt repo (no server needed), or run the self-hosted dashboard with Docker.</p>
-        </div>
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-num">OPTION A · CLI + MCP (NO SERVER NEEDED)</div>
-            <h3>1. Scan dbt folders &amp; vouch locally</h3>
-            <div class="code-box" style="margin-top:12px;">
-              <pre>pip install vouchard
-vow init --paths models,docs
-vow ingest                # creates draft claims in claims/
-vow verify C-1001         # approve a claim locally</pre>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-num">OPTION A · STEP 2</div>
-            <h3>2. Catch drift &amp; serve to AI via MCP</h3>
-            <div class="code-box" style="margin-top:12px;">
-              <pre># Post-merge diff check
-vow drift --before base.json --after target/manifest.json
-
-# Expose verified claims to Claude / Cursor
-vow mcp --dir claims</pre>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-num">OPTION B · SELF-HOSTED DASHBOARD</div>
-            <h3>1. Start Postgres + Core + UI</h3>
-            <div class="code-box" style="margin-top:12px;">
-              <pre>git clone https://github.com/vouchard-com/vouchard.git
-cd vouchard
-docker compose up -d --build
-# Open http://localhost:3000</pre>
-            </div>
-          </div>
-          <div class="card">
-            <div class="card-num">OPTION B · STEP 2</div>
-            <h3>2. Load your dbt files in the UI</h3>
-            <div class="code-box" style="margin-top:12px;">
-              <pre>1. Sign in (magic link prints to logs if no Resend key)
-2. Go to /upload → upload schema.yml files
-3. Go to /drafts → click "Approve all"
-4. Upload target/manifest.json to track drift</pre>
             </div>
           </div>
         </div>

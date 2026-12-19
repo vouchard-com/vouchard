@@ -134,15 +134,41 @@
           Operational guidelines for running Vouchard in your dbt repository: when to run each command, what changes when you add Postgres or a BYO-LLM key, and exact <code>--json</code> payloads for automation.
         </p>
         <div class="toc">
-          <a href="#ideal-setup">1. Ideal Setup &amp; Cadence</a>
-          <a href="#capability-matrix">2. Capability Matrix</a>
-          <a href="#json-outputs">3. Sample JSON Outputs</a>
-          <a href="#exit-codes">4. Exit Codes &amp; Boundaries</a>
-          <a href="#dbt-meta">5. dbt meta Conventions</a>
-          <a href="#mcp-agents">6. AI Agents &amp; MCP</a>
+          <a href="#getting-started">Getting Started</a>
+          <a href="#ideal-setup">Ideal Setup</a>
+          <a href="#capability-matrix">Capability Matrix</a>
+          <a href="#json-outputs">JSON Outputs</a>
+          <a href="#exit-codes">Exit Codes</a>
+          <a href="#dbt-meta">dbt meta</a>
+          <a href="#mcp-agents">AI Agents &amp; MCP</a>
         </div>
       </div>
     </div>
+
+    <section id="getting-started" class="doc-sec">
+      <div class="container">
+        <h2>Getting Started</h2>
+        <p>Start with the CLI in your dbt repo (zero server required), or run the self-hosted dashboard with Docker Compose.</p>
+
+        <h3>Option A · CLI + MCP (Fastest, No Server Needed)</h3>
+        <div class="code-box">
+          <pre>pip install vouchard
+vow init --paths models,docs
+vow ingest                # scans schema.yml folders → claims/
+vow verify C-1001         # approve a claim locally
+vow drift --before base.json --after target/manifest.json
+vow mcp --dir claims      # serve verified facts to Claude / Cursor</pre>
+        </div>
+
+        <h3>Option B · Self-Hosted Dashboard (Docker Compose)</h3>
+        <div class="code-box">
+          <pre>git clone https://github.com/vouchard-com/vouchard.git
+cd vouchard
+docker compose up -d --build
+# Open http://localhost:3000 → Sign in → /upload schema.yml → /drafts Approve all</pre>
+        </div>
+      </div>
+    </section>
 
     <section id="ideal-setup" class="doc-sec">
       <div class="container">
