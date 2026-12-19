@@ -728,53 +728,64 @@ docker compose up -d --build</pre>
     <section id="how-it-works" class="band">
       <div class="container">
         <div class="sec-head">
-          <h2>From dbt docs to trusted AI context</h2>
-          <p class="sec-lead">Keep documentation valid, catch contradictions after every merge, and serve only
-            human-vouched facts to your AI tools via MCP.</p>
+          <span class="pill">How It Works</span>
+          <h2>From silent doc rot to trusted AI context</h2>
+          <p class="sec-lead">Stop letting AI agents guess from outdated <code>schema.yml</code> files. Vouchard watches your code post-merge and feeds only human-vouched facts into your AI tools.</p>
         </div>
         <div class="grid-2">
-          <div class="card">
-            <div class="card-num">01 · TRACK VALIDITY</div>
-            <h3>Tracks validity on dbt documentation</h3>
-            <p style="margin-bottom:14px;">Reads <code>schema.yml</code> and turns every model and column description into an owned, dated claim
-              with a freshness SLO.</p>
+          <div class="card" style="border-color: rgba(14,165,110,0.25);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span class="card-num" style="margin:0;">01 · TRACK VALIDITY</span>
+              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(14,165,110,0.15);color:#34d399;border:1px solid rgba(14,165,110,0.35);">● FRESH · 30d SLO</span>
+            </div>
+            <h3>Turn dbt docs into owned claims</h3>
+            <p style="margin-bottom:14px;">Every <code>schema.yml</code> description gets an owner and a freshness clock — no manual doc rewriting.</p>
             <div class="code-box" style="padding:12px 14px;font-size:12px;">
-              <pre>claim_id: C-1001
-owner: data-platform@company.com
-freshness_slo_days: 30
-last_verified_at: 2026-12-19T10:45:00Z</pre>
+              <pre><span class="t-dim"># models/marts/fct_orders.yml</span>
+<span style="color:#e2e8f0;">"Active customer = ordered in last 90 days"</span>
+<span style="color:#34d399;">✓ owner:</span> alice@company.com · <span style="color:#34d399;">vouched:</span> Dec 19</pre>
             </div>
           </div>
-          <div class="card">
-            <div class="card-num">02 · CATCH CONTRADICTIONS</div>
-            <h3>Post-merge Git job flags drift</h3>
-            <p style="margin-bottom:14px;">When a contradiction is seen in the post-merge CI job, the dashboard and <code>vow</code> CLI flag it and
-              await human approval.</p>
+
+          <div class="card" style="border-color: rgba(239,68,68,0.25);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span class="card-num" style="margin:0;color:#f87171;">02 · CATCH CONTRADICTIONS</span>
+              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.35);">● STALE · CRITICAL</span>
+            </div>
+            <h3>Post-merge job catches silent SQL drift</h3>
+            <p style="margin-bottom:14px;">PRs never get blocked. After merge, <code>drift-action</code> parses SQL ASTs &amp; descriptions and flags contradictions.</p>
             <div class="code-box" style="padding:12px 14px;font-size:12px;">
-              <pre>$ vow drift --before base.json --after head.json
-C-1042  numeric             model.fct_orders [CRITICAL]
-C-1044  definition_changed  model.fct_orders [HIGH]</pre>
+              <pre><span style="color:#f87171;">- WHERE days_since_order &lt;= 90</span>
+<span style="color:#34d399;">+ WHERE days_since_order &lt;= 60</span>
+<span class="t-high">⚠ C-1042 flagged → awaiting @alice approval</span></pre>
             </div>
           </div>
-          <div class="card">
-            <div class="card-num">03 · EXPORT AS MCP</div>
-            <h3>Approved content becomes an MCP</h3>
-            <p style="margin-bottom:14px;">Run <code>vow mcp</code> locally at zero cost to expose approved, fresh claims over the Model Context
-              Protocol.</p>
+
+          <div class="card" style="border-color: rgba(59,130,246,0.25);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span class="card-num" style="margin:0;color:#60a5fa;">03 · EXPORT AS MCP</span>
+              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(59,130,246,0.15);color:#60a5fa;border:1px solid rgba(59,130,246,0.35);">STDIO MCP · $0</span>
+            </div>
+            <h3>Only vouched facts enter the MCP</h3>
+            <p style="margin-bottom:14px;"><code>vow mcp</code> acts as a strict filter — stale or unapproved drafts are held back until a human verifies them.</p>
             <div class="code-box" style="padding:12px 14px;font-size:12px;">
-              <pre>$ vow mcp --dir claims
-→ tools: list_verified_claims, search_claims, get_claim</pre>
+              <pre><span style="color:#34d399;">✓ SERVED</span>   C-1001  MRR definition    [fresh]
+<span style="color:#f87171;">✗ BLOCKED</span>  C-1042  Active customer   [stale: 90→60]
+<span class="t-dim">✗ BLOCKED  C-1099  AI-drafted churn  [unapproved]</span></pre>
             </div>
           </div>
-          <div class="card">
-            <div class="card-num">04 · GROUND AI ANSWERS</div>
-            <h3>AI platforms read Vouchard facts first</h3>
-            <p style="margin-bottom:14px;">Claude, Cursor, and internal AI agents query Vouchard before answering data questions — never trusting
-              stale docs.</p>
+
+          <div class="card" style="border-color: rgba(168,85,247,0.25);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span class="card-num" style="margin:0;color:#c084fc;">04 · GROUND AI ANSWERS</span>
+              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(168,85,247,0.15);color:#c084fc;border:1px solid rgba(168,85,247,0.35);">CLAUDE · CURSOR</span>
+            </div>
+            <h3>Your AI checks Vouchard before answering</h3>
+            <p style="margin-bottom:14px;">Instead of guessing from stale SQL comments, your AI agent cites human-verified definitions with timestamps.</p>
             <div class="code-box" style="padding:12px 14px;font-size:12px;">
-              <pre>Q: "What is an active customer?"
-→ C-1001 (fresh, verified 2026-12-19):
-  "Placed an order in the last 90 days."</pre>
+              <pre><span style="color:#93a0b2;">User:</span> "How do we define MRR?"
+<span style="color:#c084fc;">AI → vouchard.search_claims("MRR")</span>
+<span style="color:#e2e8f0;">"Excludes setup fees &amp; refunds (vouched by @finance)"</span></pre>
             </div>
           </div>
         </div>
