@@ -311,8 +311,8 @@ vow ingest --from models/marts/fct_orders.yml --out claims/</pre>
             </div>
           </div>
           <div class="card">
-            <div class="card-num">STEP 2 · VOUCH &amp; LINT</div>
-            <h3>Approve claims and gate PRs</h3>
+            <div class="card-num">STEP 2 · VOUCH &amp; VALIDATE</div>
+            <h3>Approve claims and validate references</h3>
             <div class="code-box" style="margin-top:12px;">
               <pre>vow verify C-1001
 vow lint claims/ --manifest target/manifest.json</pre>
@@ -386,17 +386,17 @@ docker compose up -d --build</pre>
           </div>
         </div>
         <div>
-          <span class="pill ci">Two-Lane CI</span>
-          <h2>Lint gates PRs. Drift notifies post-merge.</h2>
-          <p class="sec-lead" style="margin-bottom:20px;">Never block a PR author waiting on a metric owner. Fail PRs only on broken claim syntax or missing models; notify owners after merge when logic shifts.</p>
+          <span class="pill ci">Post-Merge CI</span>
+          <h2>Parses diffs post-merge. Never blocks PRs.</h2>
+          <p class="sec-lead" style="margin-bottom:20px;">Every merge to <code>main</code> runs a post-merge job that parses SQL and description diffs, flags contradictions, and notifies owners without blocking PR authors.</p>
           <div class="grid-2">
             <div class="card">
-              <h3><code>lint-action</code></h3>
-              <p>Pre-merge gate validating <code>*.claim.yaml</code> against <code>manifest.json</code>.</p>
+              <h3><code>drift-action</code></h3>
+              <p>Post-merge job that diffs manifests and flags affected claims as stale.</p>
             </div>
             <div class="card">
-              <h3><code>drift-action</code></h3>
-              <p>Post-merge sensor flagging affected claims as stale.</p>
+              <h3><code>vow lint</code></h3>
+              <p>Validates <code>*.claim.yaml</code> syntax and model references locally or in CI.</p>
             </div>
           </div>
         </div>
