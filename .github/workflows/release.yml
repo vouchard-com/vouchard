@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     tags:
-      - "v*"
+      - "v*.*.*"
 
 jobs:
   publish-pypi:
@@ -11,7 +11,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
-      - run: |
+      - name: Build package
+        run: |
           cd oss
           uv build
-          uv publish --token "${{ secrets.PYPI_TOKEN }}"
+      - name: Publish to PyPI (if PYPI_TOKEN secret is set)
+        env:
+          PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
+        run: |
+          if [ -n "$PYPI_TOKEN" ]; then
+            cd oss
+            uv publish --token "$PYPI_TOKEN"
+          else
+            echo "PYPI_TOKEN secret not configured; skipping PyPI publish."
+          fi
