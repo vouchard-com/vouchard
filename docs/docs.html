@@ -139,6 +139,7 @@
           <a href="#json-outputs">3. Sample JSON Outputs</a>
           <a href="#exit-codes">4. Exit Codes &amp; Boundaries</a>
           <a href="#dbt-meta">5. dbt meta Conventions</a>
+          <a href="#mcp-agents">6. AI Agents &amp; MCP</a>
         </div>
       </div>
     </div>
@@ -353,7 +354,7 @@ jobs:
       </div>
     </section>
 
-    <section id="dbt-meta" class="doc-sec" style="border-bottom:none;">
+    <section id="dbt-meta" class="doc-sec">
       <div class="container">
         <h2>5. dbt <code>schema.yml</code> <code>meta</code> Conventions</h2>
         <p>Add optional <code>meta</code> keys in your dbt YAML files so <code>vow ingest</code> automatically assigns owners, domains, and freshness SLOs:</p>
@@ -370,6 +371,51 @@ models:
     columns:
       - name: days_since_order
         description: "Days since the customer's most recent order; active if &lt;= 90."</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="mcp-agents" class="doc-sec" style="border-bottom:none;">
+      <div class="container">
+        <h2>6. Configuring AI Agents for <code>vow mcp</code></h2>
+        <p><code>vow mcp</code> runs locally over <code>stdio</code> at $0 cost and exposes only human-vouched, fresh claims (holding back unapproved drafts and flagging stale definitions).</p>
+
+        <h3>A. Cursor (<code>.cursor/mcp.json</code> in your dbt repo)</h3>
+        <div class="code-box">
+          <pre>{
+  "mcpServers": {
+    "vouchard": {
+      "command": "vow",
+      "args": ["mcp", "--dir", "claims"]
+    }
+  }
+}</pre>
+        </div>
+
+        <h3>B. Claude Desktop (<code>claude_desktop_config.json</code>)</h3>
+        <p>macOS: <code>~/Library/Application Support/Claude/claude_desktop_config.json</code> (use full path to <code>vow</code> if installed in a virtualenv, or run via <code>uvx --from vouchard vow</code>):</p>
+        <div class="code-box">
+          <pre>{
+  "mcpServers": {
+    "vouchard": {
+      "command": "uvx",
+      "args": ["--from", "vouchard", "vow", "mcp", "--dir", "/path/to/dbt-repo/claims"]
+    }
+  }
+}</pre>
+        </div>
+
+        <h3>C. Windsurf / VS Code / Antigravity</h3>
+        <p>Add the same <code>mcpServers.vouchard</code> block to your IDE's MCP config. Pass <code>--include-stale</code> only if you want agents to see stale claims (they are still marked <code>"status": "stale"</code>).</p>
+
+        <h3>D. Best Practices: Add a Rule to <code>CLAUDE.md</code> or <code>.cursorrules</code></h3>
+        <p>To make your AI agent reliably check Vouchard before answering metric or dbt questions, drop this instruction into your repo's <code>CLAUDE.md</code> or <code>.cursorrules</code>:</p>
+        <div class="code-box">
+          <pre>## Data &amp; Metric Definitions
+Before answering any question about business metrics, KPIs, or dbt model definitions:
+1. Call `vouchard.search_claims` or `vouchard.list_verified_claims`.
+2. Treat `status: "fresh"` claims as the source of truth and cite the `claim_id` and `owner`.
+3. If a claim is `stale` or missing, warn the user that the definition needs `vow verify` rather than guessing from SQL.</pre>
         </div>
       </div>
     </section>
