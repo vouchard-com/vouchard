@@ -1,3 +1,7 @@
+<p>
+  <img src="docs/logo.png" alt="Vouchard" width="48" />
+</p>
+
 # Vouchard
 
 **The verification layer for AI-written dbt documentation.**  

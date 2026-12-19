@@ -34,8 +34,8 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
       <div className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="text-xl font-bold text-slate-900">
-          Vouchard<span className="text-emerald-500">.</span>
+        <div className="inline-flex items-center rounded-lg bg-[#0b0d10] p-2">
+          <img src="/logo.png" alt="Logo" width={32} height={32} className="block object-contain" />
         </div>
         <h1 className="mt-4 text-lg font-semibold text-slate-900">Sign in to your workspace</h1>
         <p className="mt-1 text-sm text-slate-500">
