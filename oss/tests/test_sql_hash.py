@@ -50,3 +50,11 @@ def test_dbt_ref_normalized_into_dep_hash():
     h1 = hash_sql("SELECT id FROM {{ ref('stg_orders') }}")
     h2 = hash_sql("SELECT id FROM {{ ref('stg_orders_v2') }}")
     assert h1.dep_hash != h2.dep_hash
+
+
+def test_datediff_and_dateadd_extract_numeric_tokens():
+    h1 = hash_sql("SELECT id FROM fct_orders WHERE datediff(day, order_at, current_date) <= 90", dialect="snowflake")
+    assert any(t.value == 90.0 and "day" in t.column for t in h1.numeric_tokens)
+
+    h2 = hash_sql("SELECT id FROM fct_orders WHERE order_at >= dateadd(day, -30, current_date)", dialect="snowflake")
+    assert any(t.value == 30.0 and "day" in t.column for t in h2.numeric_tokens)

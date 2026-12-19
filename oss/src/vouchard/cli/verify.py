@@ -33,6 +33,7 @@ def verify_cmd(
     accept_artifact: bool = typer.Option(
         False, "--accept-artifact", help="Update claim statement to match artifact numeric value"
     ),
+    yes: bool = typer.Option(False, "--yes", "-y", help="Skip confirmation prompt on --accept-artifact"),
     dry_run: bool = typer.Option(False, "--dry-run", help="Preview without writing"),
     json_out: bool = typer.Option(False, "--json", help="Emit JSON to stdout"),
 ) -> None:
@@ -43,7 +44,7 @@ def verify_cmd(
         _verify_hosted(claim_id, api_token, url, note, force, accept_artifact, json_out)
         return
 
-    _verify_local(claim_id, dir, manifest, force, accept_artifact, dry_run, json_out)
+    _verify_local(claim_id, dir, manifest, force, accept_artifact, yes, dry_run, json_out)
 
 
 def _verify_hosted(
@@ -90,6 +91,7 @@ def _verify_local(
     manifest: Path | None,
     force: bool,
     accept_artifact: bool,
+    yes: bool,
     dry_run: bool,
     json_out: bool,
 ) -> None:
@@ -137,7 +139,13 @@ def _verify_local(
                 new_num = str(
                     int(ev["artifactValue"]) if float(ev["artifactValue"]).is_integer() else ev["artifactValue"]
                 )
-                claim_data["statement"] = str(claim_data["statement"]).replace(old_num, new_num, 1)
+                new_stmt = str(claim_data["statement"]).replace(old_num, new_num, 1)
+                if not yes and not json_out and not dry_run:
+                    console.print(f"  before: {claim_data['statement']}")
+                    console.print(f"  after:  {new_stmt}")
+                    if not typer.confirm("Apply statement update?", default=False):
+                        raise typer.Exit(1)
+                claim_data["statement"] = new_stmt
             elif not force:
                 console.print(
                     f"  {claim_id}  {claim_data.get('statement')}\n"

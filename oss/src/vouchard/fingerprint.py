@@ -49,6 +49,9 @@ def _normalize_unit(dollar: str, u: str | None):
     return None
 
 
+_DATE_COL_HINTS = ("day", "date", "datediff", "dateadd", "interval", "window", "tenure", "age")
+
+
 def compare_fingerprint(
     claim_nums: list[ClaimNumber],
     tokens: list[NumericToken | dict],
@@ -70,33 +73,38 @@ def compare_fingerprint(
 
     mismatches: list[dict] = []
     for c in claim_nums:
-        target_val = c.value
-        if c.unit == "week":
-            target_val = c.value * 7
-        elif c.unit == "month":
-            target_val = c.value * 30
-        elif c.unit not in ("day",):
-            continue
-
-        day_tokens = [t for t in norm_tokens if "day" in t.column]
-        exact = [t for t in norm_tokens if abs(t.value - target_val) < 1e-6]
-
-        if exact:
-            continue
-        if day_tokens:
-            mismatches.append(
-                {
-                    "claimValue": target_val,
-                    "artifactValue": day_tokens[0].value,
-                    "column": day_tokens[0].column,
-                }
-            )
-        else:
-            mismatches.append(
-                {
-                    "claimValue": target_val,
-                    "artifactValue": None,
-                    "column": None,
-                }
-            )
+        if c.unit in ("day", "week", "month"):
+            target_val = c.value * (7.0 if c.unit == "week" else (30.0 if c.unit == "month" else 1.0))
+            date_tokens = [t for t in norm_tokens if any(h in t.column for h in _DATE_COL_HINTS)]
+            exact = [t for t in norm_tokens if abs(t.value - target_val) < 1e-6]
+            if exact:
+                continue
+            if date_tokens:
+                mismatches.append(
+                    {
+                        "claimValue": target_val,
+                        "artifactValue": date_tokens[0].value,
+                        "column": date_tokens[0].column,
+                    }
+                )
+            else:
+                mismatches.append(
+                    {"claimValue": target_val, "artifactValue": None, "column": None}
+                )
+        elif c.unit in ("dollar", "percent") or (c.unit is None and c.value > 1):
+            exact = [t for t in norm_tokens if abs(t.value - c.value) < 1e-6]
+            if exact or not norm_tokens:
+                continue
+            non_date = [
+                t for t in norm_tokens
+                if not any(h in t.column for h in _DATE_COL_HINTS) and t.value not in (0.0, 1.0)
+            ]
+            if non_date:
+                mismatches.append(
+                    {
+                        "claimValue": c.value,
+                        "artifactValue": non_date[0].value,
+                        "column": non_date[0].column,
+                    }
+                )
     return FingerprintComparison(match=len(mismatches) == 0, mismatches=mismatches)

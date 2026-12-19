@@ -136,6 +136,30 @@ def _extract_logic(tree: exp.Expression) -> exp.Expression:
     return exp.Tuple(expressions=clauses + agg)
 
 
+def _lit_number(node: exp.Expression | None) -> float | None:
+    if isinstance(node, exp.Literal) and node.is_number:
+        try:
+            return float(node.this)
+        except Exception:
+            return None
+    if isinstance(node, exp.Neg) and isinstance(node.this, exp.Literal) and node.this.is_number:
+        try:
+            return -float(node.this.this)
+        except Exception:
+            return None
+    return None
+
+
+def _expr_label(node: exp.Expression) -> str:
+    if isinstance(node, exp.Column) and node.name:
+        return node.name.lower()
+    sql_lower = node.sql().lower()
+    if "datediff" in sql_lower or "date_diff" in sql_lower:
+        return "datediff_day"
+    cols = [c.name.lower() for c in node.find_all(exp.Column) if c.name]
+    return cols[0] if cols else "?"
+
+
 def _extract_numeric(tree: exp.Expression) -> list[NumericToken]:
     out: list[NumericToken] = []
     for node in tree.find_all(exp.Binary):
@@ -143,28 +167,42 @@ def _extract_numeric(tree: exp.Expression) -> list[NumericToken]:
         if not op:
             continue
         left, right = node.left, node.right
-        num, col = None, None
-        if isinstance(right, exp.Literal) and right.is_number:
-            try:
-                num = float(right.this)
-                col = left if isinstance(left, exp.Column) else None
-            except Exception:
-                num = None
-        elif isinstance(left, exp.Literal) and left.is_number:
-            try:
-                num = float(left.this)
-                col = right if isinstance(right, exp.Column) else None
-            except Exception:
-                num = None
+        num = _lit_number(right)
+        expr_side = left if num is not None else None
         if num is None:
+            num = _lit_number(left)
+            expr_side = right if num is not None else None
+        if num is None or expr_side is None:
             continue
         clause = "having" if node.find_ancestor(exp.Having) else "where"
         out.append(
             NumericToken(
-                column=col.name.lower() if col and col.name else "?",
+                column=_expr_label(expr_side),
                 operator=op,
                 value=num,
                 clause=clause,
             )
         )
+
+    # Extract dateadd / date_add / date_sub / interval day offsets (e.g. dateadd(day, -30, ...))
+    for fn in tree.find_all((exp.DateAdd, exp.DateSub, exp.Anonymous, exp.Interval)):
+        sql_lower = fn.sql().lower()
+        if isinstance(fn, exp.Anonymous) and fn.name.lower() not in ("dateadd", "date_add", "date_sub", "datediff", "date_diff"):
+            continue
+        if "day" not in sql_lower and "week" not in sql_lower and "month" not in sql_lower:
+            continue
+        unit_mult = 30.0 if "month" in sql_lower else (7.0 if "week" in sql_lower else 1.0)
+        for arg in fn.find_all((exp.Literal, exp.Neg)):
+            if isinstance(arg, exp.Neg) or (isinstance(arg, exp.Literal) and not isinstance(arg.parent, exp.Neg)):
+                val = _lit_number(arg)
+                if val is not None and abs(val) > 0:
+                    out.append(
+                        NumericToken(
+                            column="dateadd_day",
+                            operator="=",
+                            value=abs(val) * unit_mult,
+                            clause="where",
+                        )
+                    )
+                    break
     return out

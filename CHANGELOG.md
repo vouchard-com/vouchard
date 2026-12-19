@@ -2,6 +2,13 @@
 
 All notable changes to Vouchard will be documented in this file.
 
+## [0.1.7] - 2026-12-19
+
+### Improved
+- **SQL date function extraction (`sql_hash.py`)**: Now extracts numeric thresholds from `datediff(day, ...)`, `dateadd(day, -N, ...)`, `date_add`, `date_sub`, and `INTERVAL` expressions.
+- **Broader numeric fingerprint checks (`fingerprint.py`)**: Compares plain numbers (`> 1`), `$` dollar amounts, and `%` percentages against SQL numeric tokens in addition to duration units, and expands date column matching (`date`, `datediff`, `dateadd`, `interval`, `window`, `tenure`, `age`).
+- **Interactive confirmation on `--accept-artifact` (`vow verify`)**: Prints a `before → after` diff and asks for confirmation before rewriting claim YAML (pass `--yes` / `-y` to skip).
+
 ## [0.1.6] - 2026-12-19
 
 ### Fixed

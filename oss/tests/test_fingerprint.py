@@ -28,3 +28,12 @@ def test_compare_flags_90_vs_le_60():
     assert res.match is False
     assert res.mismatches[0]["claimValue"] == 90.0
     assert res.mismatches[0]["artifactValue"] == 60.0
+
+
+def test_compare_checks_dollar_and_plain_numbers():
+    nums = extract_numbers("Minimum order threshold is 500")
+    tokens = [NumericToken(column="order_amount", operator=">=", value=250.0)]
+    res = compare_fingerprint(nums, tokens)
+    assert res.match is False
+    assert res.mismatches[0]["claimValue"] == 500.0
+    assert res.mismatches[0]["artifactValue"] == 250.0
