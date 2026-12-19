@@ -736,26 +736,46 @@ docker compose up -d --build</pre>
           <div class="card">
             <div class="card-num">01 · TRACK VALIDITY</div>
             <h3>Tracks validity on dbt documentation</h3>
-            <p>Reads <code>schema.yml</code> and turns every model and column description into an owned, dated claim
+            <p style="margin-bottom:14px;">Reads <code>schema.yml</code> and turns every model and column description into an owned, dated claim
               with a freshness SLO.</p>
+            <div class="code-box" style="padding:12px 14px;font-size:12px;">
+              <pre>claim_id: C-1001
+owner: data-platform@company.com
+freshness_slo_days: 30
+last_verified_at: 2026-12-19T10:45:00Z</pre>
+            </div>
           </div>
           <div class="card">
             <div class="card-num">02 · CATCH CONTRADICTIONS</div>
             <h3>Post-merge Git job flags drift</h3>
-            <p>When a contradiction is seen in the post-merge CI job, the dashboard and <code>vow</code> CLI flag it and
+            <p style="margin-bottom:14px;">When a contradiction is seen in the post-merge CI job, the dashboard and <code>vow</code> CLI flag it and
               await human approval.</p>
+            <div class="code-box" style="padding:12px 14px;font-size:12px;">
+              <pre>$ vow drift --before base.json --after head.json
+C-1042  numeric             model.fct_orders [CRITICAL]
+C-1044  definition_changed  model.fct_orders [HIGH]</pre>
+            </div>
           </div>
           <div class="card">
             <div class="card-num">03 · EXPORT AS MCP</div>
             <h3>Approved content becomes an MCP</h3>
-            <p>Run <code>vow mcp</code> locally at zero cost to expose approved, fresh claims over the Model Context
+            <p style="margin-bottom:14px;">Run <code>vow mcp</code> locally at zero cost to expose approved, fresh claims over the Model Context
               Protocol.</p>
+            <div class="code-box" style="padding:12px 14px;font-size:12px;">
+              <pre>$ vow mcp --dir claims
+→ tools: list_verified_claims, search_claims, get_claim</pre>
+            </div>
           </div>
           <div class="card">
             <div class="card-num">04 · GROUND AI ANSWERS</div>
             <h3>AI platforms read Vouchard facts first</h3>
-            <p>Claude, Cursor, and internal AI agents query Vouchard before answering data questions — never trusting
+            <p style="margin-bottom:14px;">Claude, Cursor, and internal AI agents query Vouchard before answering data questions — never trusting
               stale docs.</p>
+            <div class="code-box" style="padding:12px 14px;font-size:12px;">
+              <pre>Q: "What is an active customer?"
+→ C-1001 (fresh, verified 2026-12-19):
+  "Placed an order in the last 90 days."</pre>
+            </div>
           </div>
         </div>
       </div>
