@@ -116,7 +116,8 @@ def _verify_local(
         dep_ids = {d.get("external_id") for d in (claim_data.get("depends_on") or []) if isinstance(d, dict)}
         linked = []
         for a in parsed.artifacts:
-            if a.external_id in dep_ids:
+            short_id = f"{a.type}.{a.name}"
+            if a.external_id in dep_ids or short_id in dep_ids:
                 h = hash_sql(a.raw_code, description=a.description, meta=a.meta, tags=a.tags)
                 linked.append(
                     {

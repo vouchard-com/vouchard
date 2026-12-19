@@ -2,7 +2,15 @@
 
 All notable changes to Vouchard will be documented in this file.
 
-## [0.1.3] - 2026-12-19
+## [0.1.5] - 2026-12-19
+
+### Fixed
+- **3-part dbt `manifest.json` ID matching (`model.<project>.<model>`)**:
+  - `vow lint`, `vow drift`, and `vow verify` now match both full 3-part IDs (`model.<project>.<model>`) and 2-part IDs (`model.<model>`).
+  - `vow ingest` auto-detects `dbt_project.yml` `name:` (or accepts `--project <name>`) to emit 3-part `depends_on` IDs.
+  - Hosted `schema.yml` ingest also links 3-part `SourceArtifact.externalId` values.
+
+## [0.1.4] - 2026-12-19
 
 ### Fixed
 - Added `readme = "README.md"` and project URLs (`vouchard.com`, GitHub) to `oss/pyproject.toml` for PyPI project page metadata.

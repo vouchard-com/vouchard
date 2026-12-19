@@ -115,6 +115,41 @@ def test_vow_ingest_fragmented_folders_and_vowrc(tmp_path: Path, monkeypatch):
     assert len(list((tmp_path / "claims").glob("*.claim.yaml"))) == 3
 
 
+def test_vow_lint_and_drift_match_3part_dbt_project_ids(tmp_path: Path):
+    claims_dir = tmp_path / "claims"
+    schema_path = FIXTURES / "schema.base.yml"
+    res = runner.invoke(app, ["ingest", "--from", str(schema_path), "--out", str(claims_dir)])
+    assert res.exit_code == 0
+
+    # Manifest uses 3-part unique_id: model.<project>.<model>
+    base = json.loads((FIXTURES / "manifest.base.json").read_text(encoding="utf-8"))
+    node = base["nodes"].pop("model.fct_orders")
+    node["unique_id"] = "model.ethos_dbt_mart.fct_orders"
+    base["nodes"]["model.ethos_dbt_mart.fct_orders"] = node
+    manifest_3part = tmp_path / "manifest.3part.json"
+    manifest_3part.write_text(json.dumps(base), encoding="utf-8")
+
+    res_lint = runner.invoke(app, ["lint", str(claims_dir), "--manifest", str(manifest_3part), "--json"])
+    assert res_lint.exit_code == 0
+    assert json.loads(res_lint.stdout)["ok"] is True
+
+    # Also test dbt_project.yml auto-detection on ingest
+    proj_dir = tmp_path / "my_dbt_proj"
+    (proj_dir / "models").mkdir(parents=True)
+    (proj_dir / "dbt_project.yml").write_text("name: 'ethos_dbt_mart'\n", encoding="utf-8")
+    (proj_dir / "models" / "orders.yml").write_text(
+        "version: 2\nmodels:\n  - name: fct_orders\n    description: 'Order facts in ethos mart.'\n",
+        encoding="utf-8",
+    )
+    res_proj = runner.invoke(
+        app, ["ingest", "--from", str(proj_dir / "models"), "--out", str(tmp_path / "claims_proj")]
+    )
+    assert res_proj.exit_code == 0
+    written = list((tmp_path / "claims_proj").glob("*.claim.yaml"))
+    assert len(written) == 1
+    assert "model.ethos_dbt_mart.fct_orders" in written[0].read_text(encoding="utf-8")
+
+
 def test_vow_extract_without_adapter_exits_1(tmp_path: Path, monkeypatch):
     monkeypatch.delenv("VOUCHARD_LLM_PROVIDER", raising=False)
     monkeypatch.delenv("VOUCHARD_LLM_KEY", raising=False)

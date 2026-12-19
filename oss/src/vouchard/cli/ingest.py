@@ -58,6 +58,22 @@ def _resolve_yaml_files(inputs: list[str]) -> list[Path]:
     return files
 
 
+def _detect_dbt_project_name(start: Path) -> str | None:
+    cur = start.resolve()
+    if cur.is_file():
+        cur = cur.parent
+    for parent in [cur, *cur.parents]:
+        proj = parent / "dbt_project.yml"
+        if proj.is_file():
+            try:
+                data = yaml.safe_load(proj.read_text(encoding="utf-8"))
+                if isinstance(data, dict) and data.get("name"):
+                    return str(data["name"]).strip()
+            except Exception:
+                pass
+    return None
+
+
 def ingest_cmd(
     from_paths: Optional[list[Path]] = typer.Option(
         None,
@@ -65,6 +81,9 @@ def ingest_cmd(
         help="File(s) or dbt folder(s) containing schema.yml docs (defaults to .vowrc.json schemaYmlPaths)",
     ),
     out: Path = typer.Option(Path("claims"), "--out", help="Output directory for claim files"),
+    project: Optional[str] = typer.Option(
+        None, "--project", help="Optional dbt project name for 3-part model.<project>.<name> IDs"
+    ),
     owner: Optional[str] = typer.Option(None, "--owner", help="Default owner email"),
     domain: str = typer.Option("customer", "--domain", help="Default domain"),
     slo: int = typer.Option(30, "--slo", help="Default freshness SLO days"),
@@ -87,6 +106,7 @@ def ingest_cmd(
     idx = 0
 
     for yf in yaml_files:
+        proj_name = project or _detect_dbt_project_name(yf)
         yaml_text = yf.read_text(encoding="utf-8")
         drafts = parse_schema_yml(yaml_text, file_path=str(yf))
         for d in drafts:
@@ -99,6 +119,10 @@ def ingest_cmd(
                 skipped += 1
                 continue
 
+            ext_id = d.artifact_external_id
+            if ext_id and proj_name and ext_id.startswith("model.") and ext_id.count(".") == 1:
+                ext_id = f"model.{proj_name}.{ext_id.split('.', 1)[1]}"
+
             claim_id = f"C-{1000 + idx}"
             payload = {
                 "claim_id": claim_id,
@@ -109,8 +133,8 @@ def ingest_cmd(
                 "source": {"type": "schema_yml", "url": d.source_locator},
                 "source_locator": d.source_locator,
                 "depends_on": (
-                    [{"type": "dbt_model", "external_id": d.artifact_external_id}]
-                    if d.artifact_external_id
+                    [{"type": "dbt_model", "external_id": ext_id}]
+                    if ext_id
                     else []
                 ),
                 "freshness_slo_days": d.suggested_slo_days or slo,

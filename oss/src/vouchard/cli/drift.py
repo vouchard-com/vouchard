@@ -53,7 +53,13 @@ def drift_cmd(
     res = compute_drift(prev_art, next_art, dialect=dialect)
     claim_list = _load_claims(claims)
 
-    cand_by_art = {c.artifact_external_id: c for c in res.candidates}
+    cand_by_art: dict[str, object] = {}
+    art_by_short = {f"{a.type}.{a.name}": a.external_id for a in next_art}
+    for c_item in res.candidates:
+        cand_by_art[c_item.artifact_external_id] = c_item
+    for short_id, full_id in art_by_short.items():
+        if full_id in cand_by_art and short_id not in cand_by_art:
+            cand_by_art[short_id] = cand_by_art[full_id]
     affected_claims = []
     non_cosmetic_count = 0
 

@@ -58,8 +58,17 @@ export async function ingestSchemaYml(
       });
 
       if (d.artifact_external_id) {
+        const modelSuffix = d.artifact_external_id.includes(".")
+          ? d.artifact_external_id.split(".").slice(-1)[0]
+          : d.artifact_external_id;
         const artifact = await prisma.sourceArtifact.findFirst({
-          where: { workspaceId, externalId: d.artifact_external_id },
+          where: {
+            workspaceId,
+            OR: [
+              { externalId: d.artifact_external_id },
+              { externalId: { endsWith: `.${modelSuffix}` } },
+            ],
+          },
         });
         if (artifact) {
           await prisma.dependency.create({

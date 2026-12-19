@@ -34,6 +34,7 @@ def lint_cmd(
         raise typer.Exit(2)
 
     artifact_ids: set[str] | None = None
+    short_ids: set[str] | None = None
     if manifest is not None:
         if not manifest.exists():
             console.print(f"[red]Manifest not found:[/red] {manifest}")
@@ -41,6 +42,7 @@ def lint_cmd(
         try:
             parsed = parse_manifest(json.loads(manifest.read_text(encoding="utf-8")))
             artifact_ids = {a.external_id for a in parsed.artifacts}
+            short_ids = {f"{a.type}.{a.name}" for a in parsed.artifacts}
         except (json.JSONDecodeError, ManifestParseError) as exc:
             console.print(f"[red]Invalid manifest:[/red] {exc}")
             raise typer.Exit(2)
@@ -65,7 +67,7 @@ def lint_cmd(
         if artifact_ids is not None:
             for dep in res.get("depends_on") or []:
                 ext_id = dep.get("external_id")
-                if ext_id not in artifact_ids:
+                if ext_id not in artifact_ids and (short_ids is None or ext_id not in short_ids):
                     claim_errors.append(f"depends_on: {ext_id} not found")
 
         lva_raw = res.get("last_verified_at")
