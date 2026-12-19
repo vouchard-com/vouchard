@@ -5,9 +5,9 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[#0b0d10] text-slate-100">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-6 py-5">
         <Link href="/" aria-label="Home" className="inline-flex items-center">
-          <svg width="34" height="34" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-            <path d="M10 13h10.5L32 39.5 37 30l4.8 9.5L32 54 10 13z" fill="#ffffff" />
-            <path d="M25 28.5l6 8L44.5 13H55L36 47.5 25 28.5z" fill="#0ea56e" />
+          <svg width="36" height="36" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 14h10.5L31 37.5 26.2 46 8 14zm23 23.5L31 52 26.2 46 31 37.5z" fill="#ffffff" />
+            <path d="M24.5 26.5h4.8L36 38.2 47.5 14H57L37 49.5a2.1 2.1 0 0 1-3.6 0L24.5 26.5z" fill="#0ea56e" />
           </svg>
         </Link>
         <div className="flex items-center gap-4 text-sm">
