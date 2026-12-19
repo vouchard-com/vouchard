@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 
 export default function LandingPage() {
@@ -63,7 +65,22 @@ export default function LandingPage() {
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/70" />
             <span className="ml-2">Vouchard Dashboard · Drift &amp; Verification</span>
           </div>
-          <img src="/demo.gif" alt="Vouchard dashboard walkthrough" className="block w-full bg-[#0b0d10]" />
+          <video
+            src="/demo.mp4#t=14"
+            autoPlay
+            muted
+            playsInline
+            onLoadedMetadata={(e) => {
+              e.currentTarget.currentTime = 14;
+              e.currentTarget.playbackRate = 1.5;
+            }}
+            onEnded={(e) => {
+              e.currentTarget.currentTime = 14;
+              e.currentTarget.playbackRate = 1.5;
+              e.currentTarget.play();
+            }}
+            className="block w-full bg-[#0b0d10]"
+          />
         </div>
       </main>
     </div>
