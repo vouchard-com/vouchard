@@ -66,21 +66,15 @@ export default function LandingPage() {
             <span className="ml-2">Vouchard Dashboard · Drift &amp; Verification</span>
           </div>
           <video
-            src="/demo.mp4#t=14"
             autoPlay
+            loop
             muted
             playsInline
-            onLoadedMetadata={(e) => {
-              e.currentTarget.currentTime = 14;
-              e.currentTarget.playbackRate = 1.5;
-            }}
-            onEnded={(e) => {
-              e.currentTarget.currentTime = 14;
-              e.currentTarget.playbackRate = 1.5;
-              e.currentTarget.play();
-            }}
+            preload="auto"
             className="block w-full bg-[#0b0d10]"
-          />
+          >
+            <source src="/demo.mp4" type="video/mp4" />
+          </video>
         </div>
       </main>
     </div>
