@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Features — Vouchard CLI, BYO-LLM, Self-Hosted, Managed &amp; Enterprise</title>
+  <meta name="description" content="Compare what is included across Vouchard Vanilla CLI, BYO-LLM, Self-Hosted, Fully Managed (Coming Soon), and Enterprise (Coming Soon)." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#090b0e" />
+  <link rel="canonical" href="https://vouchard.com/features.html" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Vouchard" />
+  <meta property="og:url" content="https://vouchard.com/features.html" />
+  <meta property="og:title" content="Features — Vouchard Editions Comparison" />
+  <meta property="og:description" content="What is included across Vanilla CLI, BYO-LLM, Self-Hosted, Fully Managed (Paid · Coming Soon), and Enterprise (Paid · Coming Soon)." />
+  <meta property="og:image" content="https://vouchard.com/logo.png" />
+
+  <style>
+    :root {
+      --bg: #090b0e;
+      --surface: #11151b;
+      --surface-2: #171c24;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --ink: #f4f6f8;
+      --muted: #93a0b2;
+      --accent: #0ea56e;
+    }
+    * { box-sizing: border-box; }
+    html, body { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code { font-family: "SF Mono", Consolas, "Liberation Mono", Menlo, monospace; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(9, 11, 14, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1140px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between; height: 64px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 14px; color: var(--muted); }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); text-decoration: none; }
+
+    main { padding: 52px 0 72px; }
+    .eyebrow {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; margin: 0 0 12px; }
+    .lead { color: var(--muted); font-size: 16px; max-width: 700px; margin: 0 0 32px; }
+
+    .table-wrap {
+      overflow-x: auto; border: 1px solid var(--border-strong);
+      border-radius: 12px; background: var(--surface);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; text-align: left; min-width: 760px; }
+    th, td { padding: 14px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: var(--surface-2); color: #e2e8f0; font-size: 13px; }
+    tr:last-child td { border-bottom: none; }
+    tr.cat td {
+      background: rgba(255, 255, 255, 0.03); font-size: 11.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); padding: 10px 14px;
+    }
+
+    .tag {
+      display: inline-block; margin-top: 4px; font-size: 10.5px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 7px; border-radius: 999px;
+    }
+    .tag.free { background: rgba(14, 165, 110, 0.14); color: #34d399; border: 1px solid rgba(14, 165, 110, 0.3); }
+    .tag.soon { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+
+    .yes { color: #34d399; font-weight: 700; }
+    .no { color: #64748b; }
+    .soon-txt { color: #fbbf24; font-size: 12.5px; font-weight: 600; }
+
+    footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 13px; color: var(--muted); }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+
+    @media (max-width: 640px) {
+      .container, .nav { padding: 0 16px; }
+      .nav-links { gap: 14px; font-size: 13px; }
+      main { padding: 36px 0 56px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="/" aria-label="Home" style="display:inline-flex;align-items:center;">
+        <img src="/logo.png" alt="Vouchard logo" width="36" height="36" style="display:block;object-fit:contain;" />
+      </a>
+      <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/features.html" class="active">Features</a>
+        <a href="/docs.html">Docs</a>
+        <a href="/about.html">About</a>
+        <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <span class="eyebrow">Feature Matrix</span>
+      <h1>What's included across Vouchard editions</h1>
+      <p class="lead">
+        Start free with the Vanilla CLI, add your own LLM key, or self-host the full dashboard. Fully Managed and Enterprise tiers are planned paid plans (coming soon).
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28%;">Feature</th>
+              <th>Vanilla CLI<br /><span class="tag free">Free · OSS</span></th>
+              <th>BYO-LLM<br /><span class="tag free">Free · Your Key</span></th>
+              <th>Self-Hosted<br /><span class="tag free">Free · Docker</span></th>
+              <th>Fully Managed<br /><span class="tag soon">Paid · Coming Soon</span></th>
+              <th>Enterprise<br /><span class="tag soon">Paid · Coming Soon</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="cat"><td colspan="6">Core Verification &amp; dbt</td></tr>
+            <tr>
+              <td><code>schema.yml</code> multi-folder ingest (<code>vow ingest</code>)</td>
+              <td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <td>3-part dbt IDs &amp; <code>dbt_project.yml</code> auto-detect</td>
+              <td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <td>AST SQL &amp; description drift (<code>sqlglot</code>)</td>
+              <td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <td>Duration, <code>datediff</code>, <code>dateadd</code>, <code>$</code> &amp; <code>%</code> conflict checks</td>
+              <td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <td>Post-merge GitHub Action (<code>drift-action@v1</code>)</td>
+              <td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <td>Local stdio MCP server (<code>vow mcp</code>)</td>
+              <td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+
+            <tr class="cat"><td colspan="6">LLM Extraction (Optional)</td></tr>
+            <tr>
+              <td>Extract draft claims from PRDs / markdown (<code>vow extract</code>)</td>
+              <td class="no">—</td><td class="yes">✓ (Anthropic / OpenAI / Ollama)</td><td class="yes">✓ (BYO-Key)</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+
+            <tr class="cat"><td colspan="6">Team Dashboard &amp; Automation</td></tr>
+            <tr>
+              <td>Web dashboard, bulk draft approval, &amp; conflict modal</td>
+              <td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <td>Postgres audit history, coverage %, &amp; SLO cron</td>
+              <td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+            <tr>
+              <td>GitHub push webhook (<code>definition_changed</code>)</td>
+              <td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td>
+            </tr>
+
+            <tr class="cat"><td colspan="6">Managed Cloud, Connectors &amp; Governance</td></tr>
+            <tr>
+              <td>Managed hosting, zero-setup Postgres, &amp; email magic links</td>
+              <td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="soon-txt">Coming Soon</td><td class="soon-txt">Coming Soon</td>
+            </tr>
+            <tr>
+              <td>Slack, Notion, Confluence &amp; Jira connectors</td>
+              <td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="soon-txt">Coming Soon</td><td class="soon-txt">Coming Soon</td>
+            </tr>
+            <tr>
+              <td>Remote hosted MCP endpoint for teams</td>
+              <td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="soon-txt">Coming Soon</td><td class="soon-txt">Coming Soon</td>
+            </tr>
+            <tr>
+              <td>RBAC, SSO / SAML / SCIM, &amp; compliance audit exports</td>
+              <td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="soon-txt">Coming Soon</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img src="/logo.png" alt="Vouchard logo" width="24" height="24" style="display:block;object-fit:contain;" />
+        <span>Apache 2.0 · Free, Self-Hosted &amp; BYO-LLM</span>
+      </div>
+      <div style="display:flex;gap:20px;">
+        <a href="/">Home</a>
+        <a href="/docs.html">Docs</a>
+        <a href="/about.html">About</a>
+        <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
