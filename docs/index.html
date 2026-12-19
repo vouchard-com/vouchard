@@ -695,12 +695,12 @@ docker compose up -d --build</pre>
           </div>
         </div>
 
-        <div class="window">
+        <div id="hero-media" class="window">
           <div class="window-bar">
             <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
             <span>Vouchard Dashboard · Drift &amp; Verification</span>
           </div>
-          <video autoplay loop muted playsinline preload="auto" style="display:block;width:100%;height:auto;background:#090b0e;">
+          <video id="hero-video" autoplay loop muted playsinline webkit-playsinline preload="auto" poster="/demo.gif" style="display:block;width:100%;height:auto;background:#090b0e;">
             <source src="/demo.mp4" type="video/mp4" />
           </video>
         </div>
@@ -873,6 +873,20 @@ docker compose up -d --build</pre>
 
   <script>
     (function () {
+      var hv = document.getElementById('hero-video');
+      if (hv) {
+        hv.muted = true;
+        var p = hv.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(function () {
+            var img = document.createElement('img');
+            img.src = '/demo.gif';
+            img.alt = 'Vouchard dashboard walkthrough';
+            img.style.cssText = 'display:block;width:100%;height:auto;background:#090b0e;';
+            hv.replaceWith(img);
+          });
+        }
+      }
       var copyBtn = document.getElementById('copy-btn');
       if (copyBtn && navigator.clipboard) {
         copyBtn.addEventListener('click', function () {
