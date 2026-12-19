@@ -2,6 +2,11 @@
 
 All notable changes to Vouchard will be documented in this file.
 
+## [0.1.6] - 2026-12-19
+
+### Fixed
+- Increased claim `statement` `maxLength` from `500` to `4000` characters in `claim.schema.json` (and `vow extract`) so long dbt model/cohort descriptions pass `vow lint`.
+
 ## [0.1.5] - 2026-12-19
 
 ### Fixed

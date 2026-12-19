@@ -46,7 +46,7 @@ def extract_cmd(
         target = out / f"{slug}.claim.yaml"
         payload = {
             "claim_id": f"E-{1000 + idx}",
-            "statement": stmt[:500],
+            "statement": stmt[:4000],
             "domain": str(item.get("domain") or "general")[:64],
             "owner": owner,
             "approval": "draft",

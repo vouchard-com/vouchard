@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "properties": {
     "claim_id": { "type": "string", "pattern": "^[A-Z0-9-]{3,32}$" },
-    "statement": { "type": "string", "minLength": 10, "maxLength": 500 },
+    "statement": { "type": "string", "minLength": 10, "maxLength": 4000 },
     "domain": { "type": "string", "minLength": 1, "maxLength": 64 },
     "owner": { "type": "string", "format": "email" },
     "backup_owner": { "type": "string", "format": "email" },
