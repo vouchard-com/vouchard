@@ -66,10 +66,8 @@ Open **`http://localhost:3000`**.
 
 ## `vow` CLI Reference
 
-Install locally from [`oss/`](oss/):
-
 ```bash
-pip install ./oss
+pip install vouchard
 vow --help
 ```
 
@@ -101,7 +99,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: git show HEAD~1:target/manifest.json > /tmp/baseline.json
-      - uses: vouchard-com/vouchard/oss/action/drift-action@main
+      - uses: vouchard-com/vouchard/oss/action/drift-action@v1
         with:
           manifest: target/manifest.json
           baseline: /tmp/baseline.json
@@ -124,6 +122,15 @@ vouchard/
 │   └── src/                    # App Router pages, components, API routes
 ├── docker-compose.yml          # Full-stack self-hosting (Postgres + Core + Dashboard)
 └── .github/workflows/          # CI tests/builds & PyPI release workflow
+```
+
+## Development
+
+```bash
+git clone https://github.com/vouchard-com/vouchard.git
+cd vouchard/oss
+pip install -e ".[dev,service]"
+pytest
 ```
 
 ## License

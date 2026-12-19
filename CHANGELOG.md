@@ -2,6 +2,12 @@
 
 All notable changes to Vouchard will be documented in this file.
 
+## [0.1.3] - 2026-12-19
+
+### Fixed
+- Added `readme = "README.md"` and project URLs (`vouchard.com`, GitHub) to `oss/pyproject.toml` for PyPI project page metadata.
+- Updated root `README.md` to lead with `pip install vouchard`, pin GitHub Actions to `@v1`, and move local `./oss` install to Development.
+
 ## [0.1.2] - 2026-12-19
 
 ### Added
