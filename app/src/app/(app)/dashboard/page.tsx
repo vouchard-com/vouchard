@@ -200,24 +200,55 @@ export default function DashboardPage() {
           Loading claims...
         </div>
       ) : claims.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center">
-          <h2 className="text-base font-semibold text-slate-900">No approved claims yet</h2>
+        <div className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+          <h2 className="text-lg font-semibold text-slate-900">Get started in 3 steps</h2>
           <p className="mt-1 text-sm text-slate-500">
-            Upload a dbt <code>schema.yml</code> to import descriptions, or load the sample
-            workspace.
+            Load your dbt project into Postgres, vouch for AI-written descriptions, and track SQL drift.
           </p>
-          <div className="mt-6 flex justify-center gap-3">
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <Link
+              href="/upload"
+              className="rounded-lg border border-slate-200 p-4 hover:border-slate-300 hover:bg-slate-50"
+            >
+              <div className="text-xs font-bold uppercase tracking-wider text-emerald-600">Step 1</div>
+              <div className="mt-1 font-semibold text-slate-900">Upload schema.yml</div>
+              <p className="mt-1 text-xs text-slate-500">
+                Import model &amp; column descriptions as draft claims.
+              </p>
+            </Link>
+            <Link
+              href="/drafts"
+              className="rounded-lg border border-slate-200 p-4 hover:border-slate-300 hover:bg-slate-50"
+            >
+              <div className="text-xs font-bold uppercase tracking-wider text-emerald-600">Step 2</div>
+              <div className="mt-1 font-semibold text-slate-900">Approve drafts</div>
+              <p className="mt-1 text-xs text-slate-500">
+                Vouch for descriptions and assign owners &amp; SLOs.
+              </p>
+            </Link>
+            <Link
+              href="/upload"
+              className="rounded-lg border border-slate-200 p-4 hover:border-slate-300 hover:bg-slate-50"
+            >
+              <div className="text-xs font-bold uppercase tracking-wider text-emerald-600">Step 3</div>
+              <div className="mt-1 font-semibold text-slate-900">Upload manifest.json</div>
+              <p className="mt-1 text-xs text-slate-500">
+                Link dbt models and flag numeric or definition drift.
+              </p>
+            </Link>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-5">
             <Link
               href="/upload"
               className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
             >
-              Connect your dbt repo / upload schema.yml
+              Upload dbt files
             </Link>
             <button
               onClick={handleInitSample}
               className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
-              Use sample data (12 claims)
+              Or load sample workspace (12 claims)
             </button>
           </div>
         </div>
