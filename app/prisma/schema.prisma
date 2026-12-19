@@ -1,0 +1,249 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ───────────────────────── Users & Workspaces ─────────────────────────
+
+model User {
+  id          String    @id @default(cuid())
+  email       String    @unique
+  workspaceId String
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+}
+
+model MagicLinkToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  createdAt  DateTime @default(now())
+
+  @@unique([identifier, token])
+}
+
+model Workspace {
+  id                  String   @id @default(cuid())
+  name                String   @default("My Workspace")
+  isDemo              Boolean  @default(false)
+  createdAt           DateTime @default(now())
+
+  // Ingestion defaults
+  defaultOwnerEmail   String?
+  defaultDomain       String   @default("customer")
+  defaultSloDays      Int      @default(30)
+
+  // GitHub webhook
+  githubRepoFullName  String?
+  githubWebhookSecret String?
+  githubBranchFilter  String   @default("main")
+
+  // BYOLLM config
+  llmEnabled          Boolean  @default(false)
+  llmProvider         String?
+  llmModel            String?
+  llmApiKeyEncrypted  String?
+  llmBaseUrl          String?
+
+  users               User[]
+  claims              Claim[]
+  artifacts           SourceArtifact[]
+  uploads             ManifestUpload[]
+  drifts              DriftRecord[]
+  conflicts           Conflict[]
+  changeEvents        ChangeEvent[]
+  llmCalls            LLMCall[]
+}
+
+// ───────────────────────── Claims ─────────────────────────
+
+model Claim {
+  id               String    @id @default(cuid())
+  workspaceId      String
+  statement        String
+  normalizedText   String
+  domain           String
+  ownerEmail       String
+  backupOwnerEmail String?
+  sourceUrl        String?
+  sloDays          Int       @default(30)
+  status           String    @default("fresh") // fresh|stale|expired|retired
+  staleReason      String?   // numeric_changed|definition_changed|logic_changed|schema_changed|dependency_changed|slo_expired|demo_drift
+  staleDetail      Json?
+  lastVerifiedAt   DateTime?
+  watchedNumbers   Json?     // [{ value: 90, unit: "day" }]
+
+  // Provenance
+  sourceKind       String    @default("manual") // schema_yml|manual|csv|llm_extracted
+  sourceLocator    String?
+  sourceCommitSha  String?
+
+  // Approval lifecycle
+  approvalStatus   String    @default("approved") // draft|approved|rejected
+  approvedBy       String?
+  approvedAt       DateTime?
+
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  workspace        Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  dependencies     Dependency[]
+  verifications    VerificationEvent[]
+  drifts           DriftRecord[]
+  conflicts        Conflict[]
+
+  @@index([workspaceId, status])
+  @@index([workspaceId, approvalStatus])
+  @@index([workspaceId, domain])
+  @@index([workspaceId, normalizedText])
+  @@index([workspaceId, sourceLocator])
+}
+
+model Dependency {
+  id         String         @id @default(cuid())
+  claimId    String
+  artifactId String
+  active     Boolean        @default(true)
+  createdAt  DateTime       @default(now())
+  claim      Claim          @relation(fields: [claimId], references: [id], onDelete: Cascade)
+  artifact   SourceArtifact @relation(fields: [artifactId], references: [id], onDelete: Cascade)
+
+  @@unique([claimId, artifactId])
+  @@index([artifactId])
+}
+
+// ───────────────────────── Artifacts ─────────────────────────
+
+model SourceArtifact {
+  id              String   @id @default(cuid())
+  workspaceId     String
+  type            String   // model | test
+  externalId      String   // "model.fct_orders"
+  name            String
+
+  canonicalHash   String
+  schemaHash      String
+  logicHash       String
+  descriptionHash String
+  metaHash        String
+  depHash         String
+  numericTokens   Json     // [{ column, operator, value, clause }]
+  columns         Json     // string[]
+  definitionText  String?
+
+  lastSeenAt      DateTime @default(now())
+  workspace       Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  dependencies    Dependency[]
+
+  @@unique([workspaceId, type, externalId])
+  @@index([workspaceId, name])
+}
+
+model ManifestUpload {
+  id          String    @id @default(cuid())
+  workspaceId String
+  uploadedAt  DateTime  @default(now())
+  nodeCount   Int
+  changeCount Int
+  summary     Json
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+// ───────────────────────── Drift & Conflicts ─────────────────────────
+
+model DriftRecord {
+  id                  String    @id @default(cuid())
+  workspaceId         String
+  claimId             String
+  artifactId          String
+  changeType          String    // cosmetic|dependency|schema|logic|numeric|definition_changed|demo
+  severity            String    // low|medium|high|critical
+  detail              Json
+  autoVerified        Boolean   @default(false)
+  verifiedWithoutEdit Boolean   @default(false)
+  detectedAt          DateTime  @default(now())
+
+  workspace           Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  claim               Claim     @relation(fields: [claimId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, claimId])
+  @@index([workspaceId, changeType])
+}
+
+model Conflict {
+  id           String    @id @default(cuid())
+  workspaceId  String
+  claimId      String
+  artifactId   String?
+  conflictType String    // numeric_mismatch | duplicate | cross_source
+  severity     String    // low|medium|high|critical
+  evidence     Json
+  status       String    @default("open") // open|resolved|dismissed|superseded
+  detectedBy   String    @default("rules")
+  resolution   String?
+  resolvedBy   String?
+  resolvedAt   DateTime?
+  dedupeKey    String
+  createdAt    DateTime  @default(now())
+
+  workspace    Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  claim        Claim     @relation(fields: [claimId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, dedupeKey])
+  @@index([workspaceId, status])
+  @@index([claimId])
+}
+
+// ───────────────────────── Events ─────────────────────────
+
+model VerificationEvent {
+  id         String   @id @default(cuid())
+  claimId    String
+  actorEmail String
+  action     String
+  note       String?
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now())
+  claim      Claim    @relation(fields: [claimId], references: [id], onDelete: Cascade)
+
+  @@index([claimId, createdAt])
+}
+
+model ChangeEvent {
+  id          String    @id @default(cuid())
+  workspaceId String
+  source      String
+  externalId  String?
+  payload     Json
+  processedAt DateTime?
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, processedAt])
+}
+
+model LLMCall {
+  id            String    @id @default(cuid())
+  workspaceId   String
+  purpose       String
+  provider      String
+  model         String
+  promptVersion String
+  tokensIn      Int
+  tokensOut     Int
+  latencyMs     Int
+  costUsd       Float?
+  status        String
+  createdAt     DateTime  @default(now())
+  workspace     Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+}

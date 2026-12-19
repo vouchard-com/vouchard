@@ -1,0 +1,36 @@
+name: 'Vouchard drift'
+description: 'Detect claim drift after merge and notify owners. Never fails the job.'
+inputs:
+  manifest:
+    description: 'Path to target/manifest.json'
+    required: true
+  baseline:
+    description: 'Path to baseline manifest.json'
+    required: true
+  claims:
+    description: 'Path to claims directory'
+    default: 'claims'
+  vouchard-token:
+    description: 'Posts drift to the hosted graph (optional)'
+    required: false
+  vouchard-url:
+    description: 'Hosted Vouchard URL'
+    default: 'https://vouchard.com'
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - name: Install vouchard and detect drift
+      shell: bash
+      run: |
+        pip install vouchard
+        vow drift --before "${{ inputs.baseline }}" --after "${{ inputs.manifest }}" --claims "${{ inputs.claims }}" --json > drift.json || true
+        if [ -n "${{ inputs.vouchard-token }}" ]; then
+          curl -sS -X POST "${{ inputs.vouchard-url }}/api/drift/report" \
+            -H "Authorization: Bearer ${{ inputs.vouchard-token }}" \
+            -H "Content-Type: application/json" \
+            -d @drift.json || true
+        fi

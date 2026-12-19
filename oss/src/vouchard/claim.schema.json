@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Vouchard Claim",
+  "type": "object",
+  "required": ["statement", "domain", "owner"],
+  "additionalProperties": false,
+  "properties": {
+    "claim_id": { "type": "string", "pattern": "^[A-Z0-9-]{3,32}$" },
+    "statement": { "type": "string", "minLength": 10, "maxLength": 500 },
+    "domain": { "type": "string", "minLength": 1, "maxLength": 64 },
+    "owner": { "type": "string", "format": "email" },
+    "backup_owner": { "type": "string", "format": "email" },
+    "approval": { "enum": ["draft", "approved"], "default": "approved" },
+    "source": {
+      "type": "object",
+      "required": ["type", "url"],
+      "properties": {
+        "type": { "enum": ["prd", "wiki", "dashboard", "notion", "confluence", "doc", "schema_yml", "other"] },
+        "url": { "type": "string" }
+      }
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "external_id"],
+        "properties": {
+          "type": { "enum": ["dbt_model", "dbt_test", "dbt_column"] },
+          "external_id": { "type": "string", "minLength": 3 }
+        }
+      }
+    },
+    "freshness_slo_days": { "type": "integer", "minimum": 1, "maximum": 365, "default": 30 },
+    "last_verified_at": { "type": "string", "format": "date-time" },
+    "source_locator": { "type": "string" },
+    "tags": { "type": "array", "items": { "type": "string" } }
+  }
+}

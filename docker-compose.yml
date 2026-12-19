@@ -1,0 +1,46 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: vouchard
+      POSTGRES_PASSWORD: vouchard
+      POSTGRES_DB: vouchard
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vouchard"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  core:
+    build:
+      context: ./oss
+      dockerfile: service/Dockerfile
+    ports:
+      - "8000:8000"
+
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://vouchard:vouchard@db:5432/vouchard"
+      DIRECT_URL: "postgresql://vouchard:vouchard@db:5432/vouchard"
+      VOUCHARD_CORE_URL: "http://core:8000"
+      NEXTAUTH_URL: "${NEXTAUTH_URL:-http://localhost:3000}"
+      NEXTAUTH_SECRET: "${NEXTAUTH_SECRET:-change-me-in-production-32-chars}"
+      EMAIL_FROM: "${EMAIL_FROM:-Vouchard <noreply@vouchard.local>}"
+      RESEND_API_KEY: "${RESEND_API_KEY:-}"
+    depends_on:
+      db:
+        condition: service_healthy
+      core:
+        condition: service_started
+
+volumes:
+  pgdata:

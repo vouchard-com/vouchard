@@ -1,0 +1,12 @@
+version: 2
+models:
+  - name: fct_orders
+    description: "Order facts, filtered to active customers in the last 90 days."
+    meta:
+      owner: data-platform@company.com
+      domain: customer
+    columns:
+      - name: days_since_order
+        description: "Days since the customer's most recent order; active if <= 90."
+      - name: id
+        description: "id"

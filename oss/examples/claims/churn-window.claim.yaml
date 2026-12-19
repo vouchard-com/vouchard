@@ -1,0 +1,10 @@
+claim_id: C-1044
+statement: "Churned account = zero active seats for 60 consecutive days"
+domain: growth
+owner: growth-analytics@company.com
+approval: approved
+depends_on:
+  - type: dbt_model
+    external_id: model.fct_churn
+freshness_slo_days: 14
+last_verified_at: "2026-12-15T09:00:00Z"

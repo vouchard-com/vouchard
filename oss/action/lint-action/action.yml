@@ -1,0 +1,30 @@
+name: 'Vouchard lint'
+description: 'Fail the PR if claim files are malformed or reference missing models.'
+inputs:
+  manifest:
+    description: 'Path to target/manifest.json'
+    required: true
+  claims:
+    description: 'Path to claims directory'
+    default: 'claims'
+  fail-on-error:
+    description: 'Fail the job on lint errors'
+    default: 'true'
+  preview-drift:
+    description: 'Post an informational "this PR affects N claims" comment'
+    default: 'true'
+runs:
+  using: 'composite'
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+    - name: Install vouchard and lint
+      shell: bash
+      run: |
+        pip install vouchard
+        vow lint "${{ inputs.claims }}" --manifest "${{ inputs.manifest }}" --json > lint.json || LINT_EXIT=$?
+        if [ "${{ inputs.fail-on-error }}" = "true" ] && [ "${LINT_EXIT:-0}" -ne 0 ]; then
+          exit "${LINT_EXIT}"
+        fi

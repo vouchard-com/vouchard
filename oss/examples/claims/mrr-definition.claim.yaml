@@ -1,0 +1,13 @@
+claim_id: C-1043
+statement: "MRR excludes one-time setup fees and refunded invoices"
+domain: revenue
+owner: finance-data@company.com
+approval: approved
+source:
+  type: prd
+  url: https://notion.so/company/mrr-definition
+depends_on:
+  - type: dbt_model
+    external_id: model.fct_mrr
+freshness_slo_days: 30
+last_verified_at: "2026-12-01T00:00:00Z"

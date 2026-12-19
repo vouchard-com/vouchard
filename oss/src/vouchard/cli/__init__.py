@@ -1,0 +1,1 @@
+"""Vouchard CLI package."""

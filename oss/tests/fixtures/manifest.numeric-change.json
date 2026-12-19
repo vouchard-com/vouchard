@@ -1,0 +1,27 @@
+{
+  "nodes": {
+    "model.fct_orders": {
+      "unique_id": "model.fct_orders",
+      "resource_type": "model",
+      "name": "fct_orders",
+      "raw_code": "SELECT id, customer_id, order_at, days_since_order FROM {{ ref('stg_orders') }} WHERE days_since_order <= 60",
+      "columns": {
+        "id": {"name": "id"},
+        "customer_id": {"name": "customer_id"},
+        "order_at": {"name": "order_at"},
+        "days_since_order": {"name": "days_since_order"}
+      },
+      "description": "Order facts, filtered to active customers in the last 90 days.",
+      "meta": {"owner": "data-platform@company.com"},
+      "tags": ["core"]
+    },
+    "test.not_null_fct_orders_id": {
+      "unique_id": "test.not_null_fct_orders_id",
+      "resource_type": "test",
+      "name": "not_null_fct_orders_id",
+      "raw_code": "SELECT id FROM {{ ref('fct_orders') }} WHERE id IS NULL",
+      "columns": {},
+      "tags": ["schema"]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+claim_id: C-1042
+statement: "Active customer = placed order in last 90 days"
+domain: customer
+owner: alice@company.com
+backup_owner: data-lead@company.com
+approval: approved
+source:
+  type: schema_yml
+  url: models/marts/fct_orders.yml#fct_orders.days_since_order
+source_locator: models/marts/fct_orders.yml#fct_orders.days_since_order
+depends_on:
+  - type: dbt_model
+    external_id: model.fct_orders
+freshness_slo_days: 30
+last_verified_at: "2026-12-10T10:00:00Z"
