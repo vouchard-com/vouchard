@@ -1,6 +1,6 @@
 [project]
 name = "vouchard"
-version = "0.1.1"
+version = "0.1.2"
 description = "Knowledge observability: verify dbt claims against your code."
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }

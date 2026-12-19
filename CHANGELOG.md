@@ -2,6 +2,11 @@
 
 All notable changes to Vouchard will be documented in this file.
 
+## [0.1.2] - 2026-12-19
+
+### Added
+- **Multi-folder & fragmented YAML ingest**: `vow init --paths models,docs` configures `schemaYmlPaths` in `.vowrc.json`; `vow ingest` recursively scans files, directories, and globs across fragmented dbt YAML files.
+
 ## [0.1.1] - 2026-12-19
 
 ### Added

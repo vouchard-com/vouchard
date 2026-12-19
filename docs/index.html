@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vouchard — Verification Layer for dbt Documentation</title>
-  <meta name="description" content="Reads schema.yml, creates one claim per description. Flags the moment the code or the description changes." />
+  <meta name="description"
+    content="Reads schema.yml, creates one claim per description. Flags the moment the code or the description changes." />
   <link rel="icon" type="image/png" href="/logo.png" />
   <style>
     :root {
@@ -18,8 +20,15 @@
       --accent: #0ea56e;
       --accent-hover: #10b981;
     }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
@@ -31,158 +40,464 @@
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
-    a { color: inherit; text-decoration: none; }
-    code, pre { font-family: "SF Mono", Consolas, "Liberation Mono", Menlo, monospace; }
-    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    code,
+    pre {
+      font-family: "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
 
     /* Header */
     header {
-      position: sticky; top: 0; z-index: 30;
+      position: sticky;
+      top: 0;
+      z-index: 30;
       background: rgba(9, 11, 14, 0.8);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
-    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
-    .logo-link { display: inline-flex; align-items: center; }
-    .nav-links { display: flex; align-items: center; gap: 26px; font-size: 14px; color: var(--muted); }
-    .nav-links a:hover { color: var(--ink); }
-    .nav-actions { display: flex; align-items: center; gap: 12px; }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .logo-link {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 9px 16px; border-radius: 8px; font-size: 14px; font-weight: 600;
-      transition: all 0.15s ease; cursor: pointer; border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
       white-space: nowrap;
     }
-    .btn-primary { background: var(--accent); color: #04150e; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-ghost { background: rgba(255, 255, 255, 0.04); color: var(--ink); border-color: var(--border-strong); }
-    .btn-ghost:hover { background: rgba(255, 255, 255, 0.08); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #04150e;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
 
     /* Hero Split */
-    .hero { padding: 56px 0 64px; }
+    .hero {
+      padding: 56px 0 64px;
+    }
+
     .hero-grid {
       display: grid;
       grid-template-columns: 1.02fr 1.18fr;
       gap: 44px;
       align-items: center;
     }
+
     .eyebrow {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
-      color: var(--accent); margin-bottom: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
     }
-    .badges { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 16px; }
-    .badges img { height: 20px; display: block; }
+
+    .badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .badges img {
+      height: 20px;
+      display: block;
+    }
 
     h1 {
-      font-size: clamp(32px, 4.1vw, 48px); line-height: 1.08;
-      letter-spacing: -0.03em; margin: 0 0 16px;
+      font-size: clamp(32px, 4.1vw, 48px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin: 0 0 16px;
     }
-    .subtitle { font-size: 17px; color: var(--muted); margin: 0 0 12px; max-width: 500px; }
-    .who-for { font-size: 13.5px; color: #b8c2d0; margin: 0 0 22px; max-width: 500px; }
+
+    .subtitle {
+      font-size: 17px;
+      color: var(--muted);
+      margin: 0 0 12px;
+      max-width: 500px;
+    }
+
+    .who-for {
+      font-size: 13.5px;
+      color: #b8c2d0;
+      margin: 0 0 22px;
+      max-width: 500px;
+    }
 
     /* Install Pill */
     .install-card {
-      background: var(--surface); border: 1px solid var(--border-strong);
-      border-radius: 10px; padding: 12px 14px; margin-bottom: 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .install-cmd { font-size: 13px; color: #e2e8f0; overflow-x: auto; white-space: nowrap; }
-    .install-cmd .dim { color: var(--muted); display: block; font-size: 12px; margin-top: 2px; }
-    .copy-btn {
-      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
-      border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600;
-      cursor: pointer; flex-shrink: 0;
-    }
-    .copy-btn:hover { color: var(--ink); border-color: var(--border-strong); }
 
-    details.fallback { font-size: 12.5px; color: var(--muted); margin-bottom: 22px; }
-    details.fallback summary { cursor: pointer; color: #9fb0c4; }
+    .install-cmd {
+      font-size: 13px;
+      color: #e2e8f0;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .install-cmd .dim {
+      color: var(--muted);
+      display: block;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .copy-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    details.fallback {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+
+    details.fallback summary {
+      cursor: pointer;
+      color: #9fb0c4;
+    }
+
     details.fallback pre {
-      margin: 8px 0 0; padding: 12px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; color: #cbd5e1;
+      margin: 8px 0 0;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+      color: #cbd5e1;
       font-size: 12px;
     }
 
     /* Waitlist inline */
     .waitlist-box {
-      padding: 12px 14px; background: rgba(255, 255, 255, 0.025);
-      border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-radius: 10px;
     }
-    .waitlist-label { font-size: 12.5px; font-weight: 600; color: #cbd5e1; margin-bottom: 8px; }
-    .waitlist-form { display: flex; gap: 8px; }
+
+    .waitlist-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+
+    .waitlist-form {
+      display: flex;
+      gap: 8px;
+    }
+
     .waitlist-form input[type="email"] {
-      flex: 1; min-width: 0; padding: 8px 12px; border-radius: 7px;
-      border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink); font-size: 13.5px;
+      flex: 1;
+      min-width: 0;
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13.5px;
     }
-    .waitlist-msg { font-size: 12px; color: var(--accent); margin-top: 6px; display: none; }
+
+    .waitlist-msg {
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 6px;
+      display: none;
+    }
 
     /* Window / Video Frame */
     .window {
-      background: var(--surface); border: 1px solid var(--border-strong);
-      border-radius: 14px; overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
       box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.03);
     }
+
     .window-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border);
-      font-size: 12px; color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
     }
-    .dots { display: flex; gap: 6px; }
-    .dot { width: 9px; height: 9px; border-radius: 50%; }
-    .dot.r { background: #ef4444aa; }
-    .dot.y { background: #f59e0baa; }
-    .dot.g { background: #10b981aa; }
-    .window video { display: block; width: 100%; height: auto; background: #090b0e; }
+
+    .dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .dot.r {
+      background: #ef4444aa;
+    }
+
+    .dot.y {
+      background: #f59e0baa;
+    }
+
+    .dot.g {
+      background: #10b981aa;
+    }
+
+    .window video {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #090b0e;
+    }
+
     .window pre {
-      margin: 0; padding: 20px 22px; font-size: 13px; line-height: 1.65;
-      overflow-x: auto; color: #d5dce6;
+      margin: 0;
+      padding: 20px 22px;
+      font-size: 13px;
+      line-height: 1.65;
+      overflow-x: auto;
+      color: #d5dce6;
     }
-    .t-cmd { color: #ffffff; font-weight: 600; }
-    .t-crit { color: #f87171; font-weight: 700; }
-    .t-high { color: #fbbf24; font-weight: 700; }
-    .t-dim { color: #6c7788; }
+
+    .t-cmd {
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .t-crit {
+      color: #f87171;
+      font-weight: 700;
+    }
+
+    .t-high {
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    .t-dim {
+      color: #6c7788;
+    }
 
     /* Sections */
-    section.band { padding: 68px 0; border-top: 1px solid var(--border); }
-    .sec-head { max-width: 620px; margin-bottom: 32px; }
-    h2 { font-size: 28px; letter-spacing: -0.02em; margin: 0 0 10px; }
-    .sec-lead { color: var(--muted); margin: 0; font-size: 15px; }
-
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 22px;
+    section.band {
+      padding: 68px 0;
+      border-top: 1px solid var(--border);
     }
-    .card-num { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 8px; letter-spacing: 0.1em; }
-    .card h3 { margin: 0 0 8px; font-size: 16.5px; }
-    .card p { margin: 0; font-size: 14px; color: var(--muted); }
+
+    .sec-head {
+      max-width: 620px;
+      margin-bottom: 32px;
+    }
+
+    h2 {
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px;
+    }
+
+    .sec-lead {
+      color: var(--muted);
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px;
+    }
+
+    .card-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+      letter-spacing: 0.1em;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16.5px;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
 
     .pill {
-      display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase;
-      letter-spacing: 0.06em; padding: 3px 9px; border-radius: 999px; margin-bottom: 10px;
-      background: rgba(14, 165, 110, 0.12); color: #34d399; border: 1px solid rgba(14, 165, 110, 0.28);
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      background: rgba(14, 165, 110, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(14, 165, 110, 0.28);
     }
-    .pill.ci { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border-color: rgba(59, 130, 246, 0.28); }
+
+    .pill.ci {
+      background: rgba(59, 130, 246, 0.12);
+      color: #60a5fa;
+      border-color: rgba(59, 130, 246, 0.28);
+    }
 
     .code-box {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 18px 20px; font-size: 13px; overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+      font-size: 13px;
+      overflow-x: auto;
     }
-    .code-box pre { margin: 0; color: #dbe2ec; }
 
-    footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 13px; color: var(--muted); }
-    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .code-box pre {
+      margin: 0;
+      color: #dbe2ec;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
 
     @media (max-width: 920px) {
-      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
-      .grid-3, .grid-2 { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+
+      .grid-3,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
     }
   </style>
 </head>
+
 <body>
   <header>
     <div class="container nav">
@@ -194,11 +509,13 @@
         <a href="#getting-started">Getting Started</a>
         <a href="#cli">CLI</a>
         <a href="#self-host">Self-Host</a>
-        <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Changelog</a>
+        <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank"
+          rel="noreferrer">Changelog</a>
         <a href="/about.html">About</a>
       </nav>
       <div class="nav-actions">
-        <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noreferrer" class="btn btn-ghost">GitHub</a>
+        <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noreferrer"
+          class="btn btn-ghost">GitHub</a>
         <a href="#cli" class="btn btn-primary">Get CLI</a>
       </div>
     </div>
@@ -213,16 +530,19 @@
               <img src="https://img.shields.io/pypi/v/vouchard?color=0ea56e&label=pypi" alt="PyPI version" />
             </a>
             <a href="https://github.com/vouchard-com/vouchard/releases" target="_blank" rel="noreferrer">
-              <img src="https://img.shields.io/github/v/release/vouchard-com/vouchard?color=3b82f6" alt="GitHub release" />
+              <img src="https://img.shields.io/github/v/release/vouchard-com/vouchard?color=3b82f6"
+                alt="GitHub release" />
             </a>
           </div>
 
           <h1>AI wrote your dbt docs. Make sure they're still true.</h1>
           <p class="subtitle">
-            Reads <code>schema.yml</code>, creates one claim per description. Flags the moment the code or the description changes.
+            Reads <code>schema.yml</code>, creates one claim per description. Flags the moment the code or the
+            description changes.
           </p>
           <p class="who-for">
-            For dbt teams (2–10 data engineers) whose metric definitions live in <code>schema.yml</code> and drift from the code.
+            For dbt teams (2–10 data engineers) whose metric definitions live in <code>schema.yml</code> and drift from
+            the code.
           </p>
 
           <div class="install-card">
@@ -245,7 +565,8 @@ docker compose up -d --build</pre>
           <div class="waitlist-box">
             <div class="waitlist-label">Hosted team view is coming. Get notified.</div>
             <form id="waitlist-form" class="waitlist-form">
-              <input id="waitlist-email" type="email" required placeholder="you@company.com" aria-label="Email address" />
+              <input id="waitlist-email" type="email" required placeholder="you@company.com"
+                aria-label="Email address" />
               <button type="submit" class="btn btn-primary">Notify me</button>
             </form>
             <div id="waitlist-msg" class="waitlist-msg"></div>
@@ -266,28 +587,33 @@ docker compose up -d --build</pre>
       <div class="container">
         <div class="sec-head">
           <h2>From dbt docs to trusted AI context</h2>
-          <p class="sec-lead">Keep documentation valid, catch contradictions after every merge, and serve only human-vouched facts to your AI tools via MCP.</p>
+          <p class="sec-lead">Keep documentation valid, catch contradictions after every merge, and serve only
+            human-vouched facts to your AI tools via MCP.</p>
         </div>
         <div class="grid-2">
           <div class="card">
             <div class="card-num">01 · TRACK VALIDITY</div>
             <h3>Tracks validity on dbt documentation</h3>
-            <p>Reads <code>schema.yml</code> and turns every model and column description into an owned, dated claim with a freshness SLO.</p>
+            <p>Reads <code>schema.yml</code> and turns every model and column description into an owned, dated claim
+              with a freshness SLO.</p>
           </div>
           <div class="card">
             <div class="card-num">02 · CATCH CONTRADICTIONS</div>
             <h3>Post-merge Git job flags drift</h3>
-            <p>When a contradiction is seen in the post-merge CI job, the dashboard and <code>vow</code> CLI flag it and await human approval.</p>
+            <p>When a contradiction is seen in the post-merge CI job, the dashboard and <code>vow</code> CLI flag it and
+              await human approval.</p>
           </div>
           <div class="card">
             <div class="card-num">03 · EXPORT AS MCP</div>
             <h3>Approved content becomes an MCP</h3>
-            <p>Run <code>vow mcp</code> locally at zero cost to expose approved, fresh claims over the Model Context Protocol.</p>
+            <p>Run <code>vow mcp</code> locally at zero cost to expose approved, fresh claims over the Model Context
+              Protocol.</p>
           </div>
           <div class="card">
             <div class="card-num">04 · GROUND AI ANSWERS</div>
             <h3>AI platforms read Vouchard facts first</h3>
-            <p>Claude, Cursor, and internal AI agents query Vouchard before answering data questions — never trusting stale docs.</p>
+            <p>Claude, Cursor, and internal AI agents query Vouchard before answering data questions — never trusting
+              stale docs.</p>
           </div>
         </div>
       </div>
@@ -298,16 +624,17 @@ docker compose up -d --build</pre>
         <div class="sec-head">
           <span class="pill">2-Minute Onboarding</span>
           <h2>Getting started</h2>
-          <p class="sec-lead">Go from existing dbt <code>schema.yml</code> files to verified facts served to your AI assistant in four commands.</p>
+          <p class="sec-lead">Go from existing dbt <code>schema.yml</code> files to verified facts served to your AI
+            assistant in four commands.</p>
         </div>
         <div class="grid-2">
           <div class="card">
-            <div class="card-num">STEP 1 · INSTALL &amp; INGEST</div>
-            <h3>Turn <code>schema.yml</code> into draft claims</h3>
+            <div class="card-num">STEP 1 · CONFIGURE FOLDERS &amp; INGEST</div>
+            <h3>Scan fragmented dbt YAML folders</h3>
             <div class="code-box" style="margin-top:12px;">
               <pre>pip install vouchard
-vow init
-vow ingest --from models/marts/fct_orders.yml --out claims/</pre>
+vow init --paths models,docs
+vow ingest</pre>
             </div>
           </div>
           <div class="card">
@@ -350,7 +677,8 @@ docker compose up -d --build</pre>
         <div class="sec-head">
           <span class="pill">Python ≥ 3.10 · Zero LLM Required</span>
           <h2><code>vow drift</code> in action</h2>
-          <p class="sec-lead">Catches numeric threshold changes, SQL logic edits, and description rewrites — while auto-ignoring cosmetic tag/whitespace diffs.</p>
+          <p class="sec-lead">Catches numeric threshold changes, SQL logic edits, and description rewrites — while
+            auto-ignoring cosmetic tag/whitespace diffs.</p>
         </div>
         <div class="window" style="margin-bottom: 14px;">
           <div class="window-bar">
@@ -365,7 +693,8 @@ docker compose up -d --build</pre>
   2 drifts need review · 1 cosmetic ignored</pre>
         </div>
         <p style="font-size:13px;color:var(--muted);margin:0;">
-          <strong>Supported SQL dialects:</strong> <code>postgres</code>, <code>snowflake</code>, <code>bigquery</code>, <code>duckdb</code> (via <code>sqlglot</code>).
+          <strong>Supported SQL dialects:</strong> <code>postgres</code>, <code>snowflake</code>, <code>bigquery</code>,
+          <code>duckdb</code> (via <code>sqlglot</code>).
         </p>
       </div>
     </section>
@@ -375,7 +704,8 @@ docker compose up -d --build</pre>
         <div>
           <span class="pill">Apache 2.0 · BYO-LLM</span>
           <h2>Self-host in 60 seconds</h2>
-          <p class="sec-lead" style="margin-bottom:20px;">Runs Postgres, the Python FastAPI core, and the Next.js dashboard locally or on any VPS. Plug in Anthropic, OpenAI, or local Ollama — or run with zero LLM.</p>
+          <p class="sec-lead" style="margin-bottom:20px;">Runs Postgres, the Python FastAPI core, and the Next.js
+            dashboard locally or on any VPS. Plug in Anthropic, OpenAI, or local Ollama — or run with zero LLM.</p>
           <div class="code-box">
             <pre>git clone https://github.com/vouchard-com/vouchard.git
 cd vouchard
@@ -385,7 +715,8 @@ docker compose up -d --build</pre>
         <div>
           <span class="pill ci">Post-Merge CI</span>
           <h2>Parses diffs post-merge. Never blocks PRs.</h2>
-          <p class="sec-lead" style="margin-bottom:20px;">Every merge to <code>main</code> runs a post-merge job that parses SQL and description diffs, flags contradictions, and notifies owners without blocking PR authors.</p>
+          <p class="sec-lead" style="margin-bottom:20px;">Every merge to <code>main</code> runs a post-merge job that
+            parses SQL and description diffs, flags contradictions, and notifies owners without blocking PR authors.</p>
           <div class="grid-2">
             <div class="card">
               <h3><code>drift-action</code></h3>
@@ -409,7 +740,8 @@ docker compose up -d --build</pre>
       </div>
       <div style="display:flex;gap:20px;">
         <a href="/about.html">About</a>
-        <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Changelog</a>
+        <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank"
+          rel="noreferrer">Changelog</a>
         <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noreferrer">GitHub</a>
       </div>
     </div>
@@ -455,4 +787,5 @@ docker compose up -d --build</pre>
     })();
   </script>
 </body>
+
 </html>

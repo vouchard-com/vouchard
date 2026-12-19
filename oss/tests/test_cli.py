@@ -88,6 +88,33 @@ def test_vow_verify_local_and_conflict(tmp_path: Path):
     assert res_accept.exit_code == 0
 
 
+def test_vow_ingest_fragmented_folders_and_vowrc(tmp_path: Path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "models" / "staging").mkdir(parents=True)
+    (tmp_path / "models" / "marts").mkdir(parents=True)
+    (tmp_path / "docs").mkdir(parents=True)
+
+    (tmp_path / "models" / "staging" / "stg.yml").write_text(
+        "version: 2\nmodels:\n  - name: stg_orders\n    description: 'Cleaned raw orders table from Stripe.'\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "models" / "marts" / "fct.yaml").write_text(
+        "version: 2\nmodels:\n  - name: fct_orders\n    columns:\n      - name: days_since_order\n        description: 'Days since last order; active if <= 90.'\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "docs" / "extra.yml").write_text(
+        "version: 2\nmodels:\n  - name: fct_orders\n    description: 'Order facts filtered to active customers.'\n",
+        encoding="utf-8",
+    )
+
+    res_init = runner.invoke(app, ["init", "--paths", "models,docs"])
+    assert res_init.exit_code == 0
+
+    res_ingest = runner.invoke(app, ["ingest"])
+    assert res_ingest.exit_code == 0
+    assert len(list((tmp_path / "claims").glob("*.claim.yaml"))) == 3
+
+
 def test_vow_extract_without_adapter_exits_1(tmp_path: Path, monkeypatch):
     monkeypatch.delenv("VOUCHARD_LLM_PROVIDER", raising=False)
     monkeypatch.delenv("VOUCHARD_LLM_KEY", raising=False)
