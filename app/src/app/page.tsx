@@ -70,6 +70,21 @@ $ vow drift --before .vow/baseline.json --after target/manifest.json
   C-1044   definition_changed  fct_orders days_since_order  HIGH
   1 cosmetic ignored · 2 claims need verification`}</pre>
         </div>
+
+        <div className="mt-8 overflow-hidden rounded-xl border border-slate-800 bg-[#12161b] shadow-2xl">
+          <div className="flex items-center justify-between border-b border-slate-800 px-4 py-2.5 text-xs text-slate-400">
+            <span>Dashboard walkthrough · connect → approve → drift → verify</span>
+          </div>
+          <video
+            src="/demo.mp4"
+            controls
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="block w-full bg-[#0b0d10]"
+          />
+        </div>
       </main>
     </div>
   );
