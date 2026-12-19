@@ -2,6 +2,11 @@
 
 All notable changes to Vouchard will be documented in this file.
 
+## [0.1.1] - 2026-12-19
+
+### Added
+- **`vow mcp`**: Zero-cost local stdio MCP server (`list_verified_claims`, `search_claims`, `get_claim`, and `vouchard://claims/verified` resource) so AI platforms (Claude, Cursor, Windsurf, Antigravity) read human-vouched Vouchard facts before answering data questions.
+
 ## [0.1.0] - 2026-12-19
 
 ### Added

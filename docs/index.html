@@ -264,24 +264,29 @@ docker compose up -d --build</pre>
     <section id="how-it-works" class="band">
       <div class="container">
         <div class="sec-head">
-          <h2>The verification loop</h2>
-          <p class="sec-lead">Import what your team or AI already wrote in dbt, vouch for it once, and let AST-level drift catch silent breaks.</p>
+          <h2>From dbt docs to trusted AI context</h2>
+          <p class="sec-lead">Keep documentation valid, catch contradictions after every merge, and serve only human-vouched facts to your AI tools via MCP.</p>
         </div>
-        <div class="grid-3">
+        <div class="grid-2">
           <div class="card">
-            <div class="card-num">01 · INGEST</div>
-            <h3>schema.yml → Drafts</h3>
-            <p>Parse model and column descriptions straight from your dbt repo into draft claims with source locators and owners.</p>
+            <div class="card-num">01 · TRACK VALIDITY</div>
+            <h3>Tracks validity on dbt documentation</h3>
+            <p>Reads <code>schema.yml</code> and turns every model and column description into an owned, dated claim with a freshness SLO.</p>
           </div>
           <div class="card">
-            <div class="card-num">02 · VOUCH</div>
-            <h3>Human approves once</h3>
-            <p>Bulk-approve drafts in the dashboard or CLI. Every approved claim gets an owner, a freshness SLO, and an audit trail.</p>
+            <div class="card-num">02 · CATCH CONTRADICTIONS</div>
+            <h3>Post-merge Git job flags drift</h3>
+            <p>When a contradiction is seen in the post-merge CI job, the dashboard and <code>vow</code> CLI flag it and await human approval.</p>
           </div>
           <div class="card">
-            <div class="card-num">03 · CATCH DRIFT</div>
-            <h3>AST &amp; definition diff</h3>
-            <p><code>sqlglot</code> hashes SQL semantics, columns, numeric thresholds, and descriptions separately — zero false alarms on formatting.</p>
+            <div class="card-num">03 · EXPORT AS MCP</div>
+            <h3>Approved content becomes an MCP</h3>
+            <p>Run <code>vow mcp</code> locally at zero cost to expose approved, fresh claims over the Model Context Protocol.</p>
+          </div>
+          <div class="card">
+            <div class="card-num">04 · GROUND AI ANSWERS</div>
+            <h3>AI platforms read Vouchard facts first</h3>
+            <p>Claude, Cursor, and internal AI agents query Vouchard before answering data questions — never trusting stale docs.</p>
           </div>
         </div>
       </div>
