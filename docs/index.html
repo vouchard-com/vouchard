@@ -185,9 +185,13 @@
 
     .hero-grid {
       display: grid;
-      grid-template-columns: 1.02fr 1.18fr;
-      gap: 44px;
-      align-items: center;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .hero-grid .window {
+      margin-top: 28px;
     }
 
     .hero-grid>*,
@@ -455,7 +459,12 @@
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 18px;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    #self-host .grid-2 {
+      align-items: start;
     }
 
     .card {
@@ -463,6 +472,12 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 22px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card .code-box {
+      margin-top: auto;
     }
 
     .card-num {
@@ -537,6 +552,10 @@
       .hero-grid {
         grid-template-columns: 1fr;
         gap: 28px;
+      }
+
+      .hero-grid .window {
+        margin-top: 0;
       }
 
       .grid-3,
