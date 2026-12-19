@@ -190,7 +190,8 @@
         <img src="/logo.png" alt="Logo" width="36" height="36" style="display:block;object-fit:contain;" />
       </a>
       <nav class="nav-links">
-        <a href="#how-it-works">How it works</a>
+        <a href="#how-it-works">Features</a>
+        <a href="#getting-started">Getting Started</a>
         <a href="#cli">CLI</a>
         <a href="#self-host">Self-Host</a>
         <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Changelog</a>
@@ -287,6 +288,58 @@ docker compose up -d --build</pre>
             <div class="card-num">04 · GROUND AI ANSWERS</div>
             <h3>AI platforms read Vouchard facts first</h3>
             <p>Claude, Cursor, and internal AI agents query Vouchard before answering data questions — never trusting stale docs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="getting-started" class="band">
+      <div class="container">
+        <div class="sec-head">
+          <span class="pill">2-Minute Onboarding</span>
+          <h2>Getting started</h2>
+          <p class="sec-lead">Go from existing dbt <code>schema.yml</code> files to verified facts served to your AI assistant in four commands.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-num">STEP 1 · INSTALL &amp; INGEST</div>
+            <h3>Turn <code>schema.yml</code> into draft claims</h3>
+            <div class="code-box" style="margin-top:12px;">
+              <pre>pip install vouchard
+vow init
+vow ingest --from models/marts/fct_orders.yml --out claims/</pre>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-num">STEP 2 · VOUCH &amp; LINT</div>
+            <h3>Approve claims and gate PRs</h3>
+            <div class="code-box" style="margin-top:12px;">
+              <pre>vow verify C-1001
+vow lint claims/ --manifest target/manifest.json</pre>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-num">STEP 3 · CATCH DRIFT</div>
+            <h3>Flag contradictions post-merge</h3>
+            <div class="code-box" style="margin-top:12px;">
+              <pre>vow drift --before baseline.json --after target/manifest.json
+# Or run the self-hosted dashboard:
+docker compose up -d --build</pre>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-num">STEP 4 · CONNECT MCP</div>
+            <h3>Serve verified facts to Claude / Cursor</h3>
+            <div class="code-box" style="margin-top:12px;">
+              <pre>{
+  "mcpServers": {
+    "vouchard": {
+      "command": "vow",
+      "args": ["mcp", "--dir", "claims"]
+    }
+  }
+}</pre>
+            </div>
           </div>
         </div>
       </div>
