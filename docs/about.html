@@ -62,7 +62,10 @@
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 12px; padding: 24px; margin-top: 28px;
     }
-    footer { border-top: 1px solid var(--border); padding: 28px 0; font-size: 13px; color: var(--muted); }
+    footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 13px; color: var(--muted); }
+    .footer-inner { max-width: 1080px; margin: 0 auto; padding: 0 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    .footer-inner a { color: var(--muted); }
+    .footer-inner a:hover { color: var(--ink); text-decoration: none; }
   </style>
 </head>
 <body>
@@ -116,8 +119,19 @@
   </main>
 
   <footer>
-    <div class="container">
-      Apache 2.0 · <a href="/">vouchard.com</a> · Free, Self-Hosted &amp; BYO-LLM
+    <div class="footer-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img src="/logo.png" alt="Vouchard logo" width="24" height="24" style="display:block;object-fit:contain;" />
+        <span>Apache 2.0 · Free, Self-Hosted &amp; BYO-LLM</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:18px;">
+        <a href="/">Home</a>
+        <a href="/features.html">Features</a>
+        <a href="/docs.html">Docs</a>
+        <a href="/about.html">About</a>
+        <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
     </div>
   </footer>
 </body>

@@ -88,8 +88,9 @@
     }
 
     .tag {
-      display: inline-block; margin-top: 4px; font-size: 10.5px; font-weight: 700;
-      text-transform: uppercase; letter-spacing: 0.05em; padding: 2px 7px; border-radius: 999px;
+      display: inline-block; margin-top: 4px; font-size: 10px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 999px;
+      white-space: nowrap;
     }
     .tag.free { background: rgba(14, 165, 110, 0.14); color: #34d399; border: 1px solid rgba(14, 165, 110, 0.3); }
     .tag.soon { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
@@ -145,8 +146,8 @@
               <th>Vanilla CLI<br /><span class="tag free">Free · OSS</span></th>
               <th>BYO-LLM<br /><span class="tag free">Free · Your Key</span></th>
               <th>Self-Hosted<br /><span class="tag free">Free · Docker</span></th>
-              <th>Fully Managed<br /><span class="tag soon">Paid · Coming Soon</span></th>
-              <th>Enterprise<br /><span class="tag soon">Paid · Coming Soon</span></th>
+              <th>Fully Managed<br /><span class="tag soon">Coming Soon</span></th>
+              <th>Enterprise<br /><span class="tag soon">Coming Soon</span></th>
             </tr>
           </thead>
           <tbody>
@@ -225,10 +226,12 @@
         <img src="/logo.png" alt="Vouchard logo" width="24" height="24" style="display:block;object-fit:contain;" />
         <span>Apache 2.0 · Free, Self-Hosted &amp; BYO-LLM</span>
       </div>
-      <div style="display:flex;gap:20px;">
+      <div style="display:flex;flex-wrap:wrap;gap:18px;">
         <a href="/">Home</a>
+        <a href="/features.html">Features</a>
         <a href="/docs.html">Docs</a>
         <a href="/about.html">About</a>
+        <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
         <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
     </div>

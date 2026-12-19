@@ -259,10 +259,12 @@
     }
 
     .install-cmd {
-      font-size: 13px;
+      font-size: 12.5px;
       color: #e2e8f0;
-      overflow-x: auto;
-      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+      white-space: normal;
+      word-break: break-word;
     }
 
     .install-cmd .dim {
@@ -626,10 +628,26 @@
         padding: 18px;
       }
 
+      .nav-links a {
+        padding: 8px 2px;
+      }
+
+      .copy-btn {
+        min-height: 38px;
+        padding: 8px 12px;
+      }
+
       .window pre,
       .code-box pre {
-        font-size: 12px;
+        font-size: 11.5px;
         padding: 14px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      footer a {
+        padding: 6px 0;
+        display: inline-block;
       }
 
       .window-bar {
@@ -718,7 +736,7 @@ docker compose up -d --build</pre>
             <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
             <span>Vouchard Dashboard · Drift &amp; Verification</span>
           </div>
-          <video id="hero-video" autoplay loop muted playsinline webkit-playsinline preload="auto" poster="/demo.gif" style="display:block;width:100%;height:auto;background:#090b0e;">
+          <video id="hero-video" autoplay loop muted playsinline webkit-playsinline preload="auto" style="display:block;width:100%;height:auto;background:#090b0e;">
             <source src="/demo.mp4" type="video/mp4" />
           </video>
         </div>
@@ -748,9 +766,9 @@ docker compose up -d --build</pre>
           </div>
 
           <div class="card" style="border-color: rgba(239,68,68,0.25);">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <span class="card-num" style="margin:0;color:#f87171;">02 · CATCH CONTRADICTIONS</span>
-              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.35);">● STALE · CRITICAL</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <span class="card-num" style="margin:0;color:#f87171;white-space:nowrap;">02 · CATCH DRIFT</span>
+              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.35);white-space:nowrap;flex-shrink:0;">● STALE · CRITICAL</span>
             </div>
             <h3>Post-merge job catches silent SQL drift</h3>
             <p style="margin-bottom:14px;">PRs never get blocked. After merge, <code>drift-action</code> parses SQL ASTs &amp; descriptions and flags contradictions.</p>
@@ -796,7 +814,7 @@ docker compose up -d --build</pre>
       <div class="container">
         <div class="sec-head">
           <span class="pill">Python ≥ 3.10 · Zero LLM Required</span>
-          <h2><code>vow drift</code> in action</h2>
+          <h2><code style="font-size:0.9em;">vow drift</code> in action</h2>
           <p class="sec-lead">Catches numeric threshold changes, SQL logic edits, and description rewrites — while
             auto-ignoring cosmetic tag/whitespace diffs.</p>
         </div>
@@ -858,7 +876,8 @@ docker compose up -d --build</pre>
         <img src="/logo.png" alt="Logo" width="24" height="24" style="display:block;object-fit:contain;" />
         <span>Apache 2.0 · Free, Self-Hosted &amp; BYO-LLM</span>
       </div>
-      <div style="display:flex;gap:20px;">
+      <div style="display:flex;flex-wrap:wrap;gap:18px;">
+        <a href="/">Home</a>
         <a href="/features.html">Features</a>
         <a href="/docs.html">Docs</a>
         <a href="/about.html">About</a>
