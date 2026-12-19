@@ -58,7 +58,12 @@
     .nav-links a { color: var(--muted); }
     .nav-links a:hover, .nav-links a.active { color: var(--ink); text-decoration: none; }
 
-    .docs-hero { padding: 52px 0 36px; border-bottom: 1px solid var(--border); }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .breadcrumb a { color: var(--muted); }
+    .breadcrumb a:hover { color: var(--ink); text-decoration: none; }
+    .breadcrumb span[aria-current="page"] { color: var(--ink); font-weight: 600; }
+
+    .docs-hero { padding: 36px 0 36px; border-bottom: 1px solid var(--border); }
     .eyebrow {
       display: inline-block; font-size: 12px; font-weight: 700;
       letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px;
@@ -116,9 +121,9 @@
         <img src="/logo.png" alt="Vouchard logo" width="36" height="36" style="display:block;object-fit:contain;" />
       </a>
       <nav class="nav-links">
-        <a href="/">Home</a>
         <a href="/features.html">Features</a>
         <a href="/docs.html" class="active">Docs</a>
+        <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
         <a href="/about.html">About</a>
         <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
@@ -128,6 +133,11 @@
   <main>
     <div class="docs-hero">
       <div class="container">
+        <nav aria-label="Breadcrumb" class="breadcrumb">
+          <a href="/">Home</a>
+          <span>/</span>
+          <span aria-current="page">Docs</span>
+        </nav>
         <span class="eyebrow">Documentation &amp; Guidelines</span>
         <h1>Vouchard Docs</h1>
         <p class="lead">

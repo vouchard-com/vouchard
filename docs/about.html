@@ -50,7 +50,11 @@
     .nav-links { display: flex; gap: 24px; font-size: 14px; color: var(--muted); }
     .nav-links a { color: var(--muted); }
     .nav-links a:hover { color: var(--ink); text-decoration: none; }
-    main { padding: 64px 0 96px; }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+    .breadcrumb a { color: var(--muted); }
+    .breadcrumb a:hover { color: var(--ink); text-decoration: none; }
+    .breadcrumb span[aria-current="page"] { color: var(--ink); font-weight: 600; }
+    main { padding: 36px 0 96px; }
     h1 { font-size: 36px; letter-spacing: -0.02em; margin: 0 0 16px; }
     h2 { font-size: 20px; margin: 36px 0 10px; }
     p { color: var(--muted); margin: 0 0 16px; }
@@ -68,10 +72,10 @@
         <img src="/logo.png" alt="Vouchard" width="36" height="36" style="display:block;object-fit:contain;" />
       </a>
       <nav class="nav-links">
-        <a href="/">Home</a>
         <a href="/features.html">Features</a>
         <a href="/docs.html">Docs</a>
         <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a href="/about.html" style="color:var(--ink);">About</a>
         <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </div>
@@ -79,6 +83,11 @@
 
   <main>
     <div class="container">
+      <nav aria-label="Breadcrumb" class="breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span aria-current="page">About</span>
+      </nav>
       <h1>About Vouchard</h1>
       <p>
         <strong>Vouchard</strong> is an open-source verification layer for dbt documentation (Apache 2.0), maintained under the <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noreferrer">vouchard-com</a> GitHub organization.
