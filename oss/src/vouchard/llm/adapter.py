@@ -85,17 +85,25 @@ def create_adapter(config: LLMConfig | None = None) -> LLMAdapter:
         from .ollama_adapter import OllamaAdapter
 
         return OllamaAdapter(config)
+    if config.provider == "custom" and config.base_url:
+        from .openai_adapter import OpenAIAdapter
+
+        return OpenAIAdapter(config)
     return NullAdapter()
 
 
 def config_from_env() -> LLMConfig | None:
     provider = os.environ.get("VOUCHARD_LLM_PROVIDER", "").strip().lower()
-    if provider not in ("anthropic", "openai", "ollama"):
+    if provider == "openai-compatible":
+        provider = "custom"
+    if provider not in ("anthropic", "openai", "ollama", "custom"):
         return None
     api_key = os.environ.get("VOUCHARD_LLM_KEY") or None
     model = os.environ.get("VOUCHARD_LLM_MODEL") or None
     base_url = os.environ.get("VOUCHARD_LLM_BASE_URL") or None
     if provider in ("anthropic", "openai") and not api_key:
+        return None
+    if provider == "custom" and not base_url:
         return None
     return LLMConfig(
         provider=provider,  # type: ignore[arg-type]

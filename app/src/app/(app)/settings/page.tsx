@@ -12,6 +12,7 @@ export default function SettingsPage() {
   const [llmEnabled, setLlmEnabled] = useState(false);
   const [llmProvider, setLlmProvider] = useState("anthropic");
   const [llmModel, setLlmModel] = useState("");
+  const [llmBaseUrl, setLlmBaseUrl] = useState("");
   const [llmApiKey, setLlmApiKey] = useState("");
   const [keyPresent, setKeyPresent] = useState(false);
   const [saved, setSaved] = useState("");
@@ -23,6 +24,7 @@ export default function SettingsPage() {
         setLlmEnabled(Boolean(d.enabled));
         if (d.provider) setLlmProvider(d.provider);
         if (d.model) setLlmModel(d.model);
+        if (d.baseUrl) setLlmBaseUrl(d.baseUrl);
         setKeyPresent(Boolean(d.keyPresent));
         if (d.githubRepoFullName) setGithubRepoFullName(d.githubRepoFullName);
         if (d.githubBranchFilter) setGithubBranchFilter(d.githubBranchFilter);
@@ -48,6 +50,7 @@ export default function SettingsPage() {
         enabled: llmEnabled,
         provider: llmProvider,
         model: llmModel,
+        baseUrl: llmBaseUrl,
         ...(llmApiKey ? { apiKey: llmApiKey } : {}),
       }),
     });
@@ -146,6 +149,7 @@ export default function SettingsPage() {
               <option value="anthropic">Anthropic</option>
               <option value="openai">OpenAI</option>
               <option value="ollama">Ollama</option>
+              <option value="custom">OpenAI-Compatible (Custom URL)</option>
             </select>
             <input
               type="text"
@@ -155,6 +159,13 @@ export default function SettingsPage() {
               className="rounded border border-slate-300 px-3 py-1.5 text-sm"
             />
           </div>
+          <input
+            type="text"
+            placeholder="Custom Base URL (optional, e.g. https://api.groq.com/openai/v1)"
+            value={llmBaseUrl}
+            onChange={(e) => setLlmBaseUrl(e.target.value)}
+            className="w-full rounded border border-slate-300 px-3 py-1.5 text-sm"
+          />
           <input
             type="password"
             placeholder={keyPresent ? "API key stored (enter new to replace)" : "API key"}
