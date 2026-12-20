@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engineering Blog — Vouchard</title>
+  <meta name="description" content="Playbooks for enterprise AI accuracy, Enterprise Claude + MCP guardrails, post-merge drift observability, and living knowledge ledgers." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#090b0e" />
+  <link rel="canonical" href="https://vouchard.com/blog.html" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+
+  <style>
+    :root {
+      --bg: #090b0e; --surface: #11151b; --surface-2: #171c24;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.14);
+      --ink: #f4f6f8; --muted: #93a0b2; --accent: #0ea56e;
+    }
+    * { box-sizing: border-box; }
+    html, body { scroll-behavior: smooth; overflow-x: hidden; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+    header { position: sticky; top: 0; z-index: 30; background: rgba(9,11,14,0.85); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1140px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); text-decoration: none; }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .breadcrumb a { color: var(--muted); }
+    .breadcrumb a:hover { color: var(--ink); text-decoration: none; }
+    .breadcrumb span[aria-current="page"] { color: var(--ink); font-weight: 600; }
+    main { padding: 36px 0 72px; }
+    .eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+    h1 { font-size: clamp(28px, 4vw, 40px); letter-spacing: -0.02em; margin: 0 0 12px; }
+    .lead { color: var(--muted); font-size: 16px; max-width: 700px; margin: 0 0 32px; }
+    .posts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .post-card {
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 12px; padding: 22px; color: inherit;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .post-card:hover { text-decoration: none; border-color: rgba(14,165,110,0.55); transform: translateY(-2px); }
+    .post-card.featured { background: linear-gradient(180deg, rgba(14,165,110,0.12) 0%, var(--surface) 100%); border-color: rgba(14,165,110,0.42); }
+    .pill { display: inline-flex; width: fit-content; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--surface-2); border: 1px solid var(--border-strong); color: #cbd5e1; margin-bottom: 10px; }
+    .pill-green { background: rgba(14,165,110,0.14); border-color: rgba(14,165,110,0.4); color: #34d399; }
+    .post-card h2 { font-size: 19px; line-height: 1.3; margin: 0 0 8px; color: var(--ink); }
+    .post-card p { font-size: 14px; color: var(--muted); margin: 0 0 16px; }
+    .post-meta { font-size: 12.5px; color: var(--accent); font-weight: 600; }
+    footer { border-top: 1px solid var(--border); padding: 28px 0; color: var(--muted); font-size: 13px; }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    @media (max-width: 760px) { .posts-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      .nav { padding: 10px 16px; height: auto; min-height: 58px; gap: 12px; }
+      .nav-links { flex-wrap: wrap; justify-content: flex-end; gap: 6px 12px; font-size: 12.5px; }
+      .nav-links a { white-space: nowrap; }
+      main { padding: 36px 0 56px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="/" aria-label="Home" style="display:inline-flex;align-items:center;"><img src="/logo.png" alt="Vouchard logo" width="36" height="36" style="display:block;object-fit:contain;" /></a>
+      <nav class="nav-links">
+        <a href="/features.html">Features</a>
+        <a href="/case-study.html">Case Study</a>
+        <a href="/blog.html" class="active">Blog</a>
+        <a href="/docs.html">Docs</a>
+        <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a href="/about.html">About</a>
+        <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav aria-label="Breadcrumb" class="breadcrumb">
+        <a href="/">Home</a><span>/</span><span aria-current="page">Blog</span>
+      </nav>
+      <span class="eyebrow">Engineering Blog</span>
+      <h1>Accuracy for Enterprise AI &amp; Data Teams</h1>
+      <p class="lead">
+        Playbooks on keeping Enterprise Claude hallucination-free, cutting context token bloat, and catching SQL drift without blocking pull requests.
+      </p>
+
+      <div class="posts-grid">
+        <a href="/blog-enterprise-claude.html" class="post-card featured">
+          <div>
+            <span class="pill pill-green">Enterprise Claude &amp; MCP</span>
+            <h2>Vibe with Confidence: Making Enterprise Claude Accurate, Token-Lean, and Hallucination-Proof</h2>
+            <p>Stop stuffing 30k tokens of stale wikis and YAML trees into Claude. Gate context with <code>vow mcp</code> and enforce <code>CLAUDE.md</code> verification rules.</p>
+          </div>
+          <span class="post-meta">Read article (5 min) →</span>
+        </a>
+
+        <a href="/blog-post-merge-drift.html" class="post-card">
+          <div>
+            <span class="pill">CI / CD &amp; Governance</span>
+            <h2>Why We Never Gate Pull Requests (And Why Post-Merge Drift Wins)</h2>
+            <p>PR gates for documentation get bypassed under deadlines. Post-merge observability keeps velocity high while protecting AI context immediately.</p>
+          </div>
+          <span class="post-meta">Read article (4 min) →</span>
+        </a>
+
+        <a href="/blog-dbt-tests-vs-business-rules.html" class="post-card">
+          <div>
+            <span class="pill">Data Quality · dbt</span>
+            <h2><code>dbt test</code> Passed, So Why Were the Numbers Wrong?</h2>
+            <p>Schema tests verify nulls and uniqueness — not whether your SQL still matches the PRD's 90-day or $25k thresholds.</p>
+          </div>
+          <span class="post-meta">Read article (4 min) →</span>
+        </a>
+
+        <a href="/blog-ledger-not-a-wiki.html" class="post-card">
+          <div>
+            <span class="pill">Living Knowledge Ledger</span>
+            <h2>Your AI Copilots Need a Ledger, Not a Wiki</h2>
+            <p>Static wikis decay silently. Bind claims to code ASTs, named owners, freshness SLOs, and human approval before serving them over MCP.</p>
+          </div>
+          <span class="post-meta">Read article (4 min) →</span>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:12px;"><img src="/logo.png" alt="Vouchard logo" width="24" height="24" style="display:block;object-fit:contain;" /><span>Apache 2.0 · Free, Self-Hosted &amp; BYO-LLM</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:18px;">
+        <a href="/">Home</a><a href="/features.html">Features</a><a href="/case-study.html">Case Study</a><a href="/blog.html">Blog</a><a href="/docs.html">Docs</a><a href="/about.html">About</a><a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a><a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

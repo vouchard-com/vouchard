@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Case Study — Catching a 90d vs 60d Data Mart Bug Before BI | Vouchard</title>
+  <meta name="description" content="Reference walkthrough: how Vouchard caught a dim_customers SQL threshold bug (60 days vs 90-day PRD spec) after dbt tests passed, preventing wrong BI reporting." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#090b0e" />
+  <link rel="canonical" href="https://vouchard.com/case-study.html" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Vouchard" />
+  <meta property="og:url" content="https://vouchard.com/case-study.html" />
+  <meta property="og:title" content="Case Study — Catching a 90d vs 60d Data Mart Bug Before BI" />
+  <meta property="og:description" content="How Vouchard caught a dim_customers SQL threshold bug that passed dbt tests and would have distorted executive BI reporting." />
+  <meta property="og:image" content="https://vouchard.com/logo.png" />
+
+  <style>
+    :root {
+      --bg: #090b0e;
+      --surface: #11151b;
+      --surface-2: #171c24;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --ink: #f4f6f8;
+      --muted: #93a0b2;
+      --accent: #0ea56e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html, body { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: "SF Mono", Consolas, "Liberation Mono", Menlo, monospace; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(9, 11, 14, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1140px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between; height: 64px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 14px; color: var(--muted); }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); text-decoration: none; }
+
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .breadcrumb a { color: var(--muted); }
+    .breadcrumb a:hover { color: var(--ink); text-decoration: none; }
+    .breadcrumb span[aria-current="page"] { color: var(--ink); font-weight: 600; }
+
+    main { padding: 36px 0 72px; }
+    .eyebrow {
+      display: inline-block; font-size: 12px; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 14px; max-width: 820px; }
+    h2 { font-size: 22px; letter-spacing: -0.01em; margin: 0 0 10px; }
+    h3 { font-size: 16px; margin: 0 0 8px; }
+    .lead { color: var(--muted); font-size: 16.5px; max-width: 780px; margin: 0 0 28px; }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+      border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--muted);
+    }
+    .pill-green { background: rgba(14, 165, 110, 0.14); border-color: rgba(14, 165, 110, 0.4); color: #34d399; }
+    .pill-red { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.4); color: #f87171; }
+    .pill-amber { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.4); color: #fbbf24; }
+
+    .flow-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+      margin: 24px 0 36px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 12px; padding: 20px;
+    }
+    .card-accent {
+      background: linear-gradient(180deg, rgba(14, 165, 110, 0.12) 0%, var(--surface) 100%);
+      border-color: rgba(14, 165, 110, 0.42);
+    }
+    .card p { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+
+    pre {
+      margin: 14px 0 0;
+      background: #07090c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      overflow-x: auto;
+    }
+
+    .act {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 24px; margin-bottom: 18px;
+    }
+    .act-num { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 6px; }
+
+    .cta-box {
+      margin-top: 32px; padding: 24px; border-radius: 12px;
+      background: linear-gradient(180deg, rgba(14, 165, 110, 0.12) 0%, var(--surface) 100%);
+      border: 1px solid rgba(14, 165, 110, 0.4);
+      display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-block; padding: 10px 18px; border-radius: 8px;
+      background: var(--accent); color: #05110c; font-weight: 700; font-size: 14px;
+    }
+    .btn:hover { text-decoration: none; background: #14b87a; }
+
+    footer { border-top: 1px solid var(--border); padding: 28px 0; color: var(--muted); font-size: 13px; }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+
+    @media (max-width: 820px) {
+      .flow-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      .nav { padding: 10px 16px; height: auto; min-height: 58px; gap: 12px; }
+      .nav-links { flex-wrap: wrap; justify-content: flex-end; gap: 6px 12px; font-size: 12.5px; }
+      .nav-links a { white-space: nowrap; }
+      main { padding: 36px 0 56px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="/" aria-label="Home" style="display:inline-flex;align-items:center;">
+        <img src="/logo.png" alt="Vouchard logo" width="36" height="36" style="display:block;object-fit:contain;" />
+      </a>
+      <nav class="nav-links">
+        <a href="/features.html">Features</a>
+        <a href="/case-study.html" class="active">Case Study</a>
+        <a href="/blog.html">Blog</a>
+        <a href="/docs.html">Docs</a>
+        <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a href="/about.html">About</a>
+        <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <nav aria-label="Breadcrumb" class="breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <span aria-current="page">Case Study</span>
+      </nav>
+
+      <span class="eyebrow">Reference Walkthrough · Simulated SaaS Warehouse</span>
+      <h1>How Vouchard caught a 90d vs 60d data mart bug after <code>dbt test</code> passed</h1>
+      <p class="lead">
+        Schema tests check for nulls and uniqueness — not whether your SQL still matches the product PRD. Here is how Vouchard caught a threshold regression in <code>dim_customers</code> before it distorted executive BI reporting.
+      </p>
+
+      <div class="flow-grid">
+        <div class="card">
+          <span class="pill pill-green">1. PRD Spec</span>
+          <h3 style="margin-top:10px;">90-day active window</h3>
+          <p>Growth &amp; Analytics define an active customer as placing a completed order within <strong>90 days</strong>.</p>
+          <pre>Active customer = placed a completed
+order in the last 90 days.</pre>
+        </div>
+
+        <div class="card">
+          <span class="pill pill-amber">2. Silent Mart Bug</span>
+          <h3 style="margin-top:10px;">SQL refactored to 60 days</h3>
+          <p>A refactor in <code>dim_customers.sql</code> ships with <code>&lt;= 60</code>. <code>dbt test</code> passes 100%.</p>
+          <pre>where days_since_order &lt;= 60
+-- dbt test: PASS (unique, not_null)</pre>
+        </div>
+
+        <div class="card card-accent">
+          <span class="pill pill-red">3. Caught by Vouchard</span>
+          <h3 style="margin-top:10px;">Blocked before BI &amp; MCP</h3>
+          <p>Post-merge drift check catches the numeric mismatch and excludes the stale rule from AI tools.</p>
+          <pre>✗ CONFLICT: claim says 90.0,
+  artifact says 60.0 (exit 1)</pre>
+        </div>
+      </div>
+
+      <div class="act">
+        <div class="act-num">Act 1 · Extracting the Spec from the PRD</div>
+        <h2>Turning product prose into an owned claim</h2>
+        <p style="color:var(--muted); margin:0;">
+          When Growth launches the quarterly retention PRD, <code>vow extract</code> (or <code>vow ingest</code> on <code>customer.yml</code>) turns the definition into a tracked claim bound directly to <code>model.vouchard_demo.dim_customers</code>:
+        </p>
+        <pre>claim_id: C-1005
+statement: Active customer = placed a completed order in the last 90 days.
+domain: customer
+owner: alice@vouchard.com
+approval: approved
+freshness_slo_days: 30
+depends_on:
+  - type: model
+    id: model.vouchard_demo.dim_customers</pre>
+      </div>
+
+      <div class="act">
+        <div class="act-num">Act 2 · Why Traditional CI Missed the Bug</div>
+        <h2><code>dbt test</code> was green. BI was wrong.</h2>
+        <p style="color:var(--muted); margin:0;">
+          During a performance refactor of <code>dim_customers.sql</code>, an engineer tightens the filter to <code>days_since_order &lt;= 60</code>. Because <code>customer_id</code> is still unique and non-null, every dbt schema test passes. Without Vouchard, Monday's executive BI dashboard would silently undercount active customers by ~30 days of cohort activity — while AI copilots reading <code>schema.yml</code> still tell leadership the window is 90 days.
+        </p>
+      </div>
+
+      <div class="act">
+        <div class="act-num">Act 3 · Post-Merge Detection &amp; MCP Protection</div>
+        <h2>Catching the contradiction without blocking merges</h2>
+        <p style="color:var(--muted); margin:0;">
+          Vouchard's post-merge job parses <code>target/manifest.json</code> with <code>sqlglot</code>, compares numeric thresholds in <code>dim_customers.sql</code> against claim <code>C-1005</code>, and surfaces a <strong>HIGH</strong> severity <code>numeric_mismatch</code> conflict:
+        </p>
+        <pre>$ vow verify C-1005 --dir claims --manifest target/manifest.json
+
+  C-1005  Active customer = placed a completed order in the last 90 days.
+  CONFLICT: claim says 90.0, artifact says 60.0</pre>
+        <p style="color:var(--muted); margin:12px 0 0;">
+          At the same time, Vouchard marks <code>C-1005</code> as <code>stale</code> in the ledger so <code>vow mcp</code> refuses to serve the outdated 90-day claim to Cursor, Claude, or internal analytics agents until the data owner resolves the conflict.
+        </p>
+      </div>
+
+      <div class="act">
+        <div class="act-num">Act 4 · Resolution</div>
+        <h2>One-click review before the BI sync</h2>
+        <p style="color:var(--muted); margin:0;">
+          The claim owner (<code>alice@vouchard.com</code>) sees the exact <code>90.0 → 60.0</code> diff in the Vouchard dashboard conflict inbox, reverts <code>dim_customers.sql</code> back to <code>&lt;= 90</code> (or updates the PRD &amp; claim if 60 days was intentional), and re-verifies <code>C-1005</code>.
+        </p>
+      </div>
+
+      <div class="cta-box">
+        <div>
+          <h3 style="margin:0 0 4px;">Try this exact scenario on your own dbt repo</h3>
+          <p style="margin:0; font-size:14px; color:var(--muted);">
+            Reproducible open-source demo: <code>prkishore97/vouchard-demo-dbt</code> (DuckDB + BigQuery, 67,200 rows).
+          </p>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <a href="/docs.html" class="btn">Read the Docs</a>
+          <a href="https://github.com/prkishore97/vouchard-demo-dbt" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:10px 16px;border-radius:8px;border:1px solid var(--border-strong);color:var(--ink);font-size:14px;font-weight:600;">View Demo Repo</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img src="/logo.png" alt="Vouchard logo" width="24" height="24" style="display:block;object-fit:contain;" />
+        <span>Apache 2.0 · Free, Self-Hosted &amp; BYO-LLM</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:18px;">
+        <a href="/">Home</a>
+        <a href="/features.html">Features</a>
+        <a href="/case-study.html">Case Study</a>
+        <a href="/blog.html">Blog</a>
+        <a href="/docs.html">Docs</a>
+        <a href="/about.html">About</a>
+        <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

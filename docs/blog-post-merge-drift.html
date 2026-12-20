@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why We Never Gate Pull Requests (And Why Post-Merge Drift Wins) | Vouchard</title>
+  <meta name="description" content="Why blocking PRs for documentation kills developer adoption, and how post-merge drift detection keeps enterprise teams shipping fast without stale AI context." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#090b0e" />
+  <link rel="canonical" href="https://vouchard.com/blog-post-merge-drift.html" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Vouchard" />
+  <meta property="og:url" content="https://vouchard.com/blog-post-merge-drift.html" />
+  <meta property="og:title" content="Why We Never Gate Pull Requests (And Why Post-Merge Drift Wins)" />
+  <meta property="og:description" content="PR gates for docs get bypassed. Post-merge drift observability catches contradictions asynchronously and protects MCP context." />
+  <meta property="og:image" content="https://vouchard.com/logo.png" />
+
+  <style>
+    :root {
+      --bg: #090b0e; --surface: #11151b; --surface-2: #171c24;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.14);
+      --ink: #f4f6f8; --muted: #93a0b2; --accent: #0ea56e;
+    }
+    * { box-sizing: border-box; }
+    html, body { scroll-behavior: smooth; overflow-x: hidden; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: "SF Mono", Consolas, "Liberation Mono", Menlo, monospace; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+    .article-wrap { max-width: 820px; }
+    header { position: sticky; top: 0; z-index: 30; background: rgba(9,11,14,0.85); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1140px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); text-decoration: none; }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .breadcrumb a { color: var(--muted); }
+    .breadcrumb a:hover { color: var(--ink); text-decoration: none; }
+    .breadcrumb span[aria-current="page"] { color: var(--ink); font-weight: 600; }
+    main { padding: 36px 0 72px; }
+    .eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+    h1 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.025em; line-height: 1.15; margin: 0 0 14px; }
+    h2 { font-size: 22px; letter-spacing: -0.015em; margin: 36px 0 10px; color: var(--ink); }
+    h3 { font-size: 16px; margin: 0 0 6px; }
+    p { color: var(--muted); font-size: 15.5px; margin: 0 0 16px; }
+    .lead { font-size: 17px; color: #cbd5e1; margin-bottom: 26px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 28px; font-size: 12.5px; color: var(--muted); }
+    .pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border-strong); color: #cbd5e1; font-weight: 600; }
+    .pill-green { background: rgba(14,165,110,0.14); border-color: rgba(14,165,110,0.4); color: #34d399; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0 26px; }
+    .card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; padding: 18px 20px; }
+    .card-accent { background: linear-gradient(180deg, rgba(14,165,110,0.12) 0%, var(--surface) 100%); border-color: rgba(14,165,110,0.42); }
+    .card p { font-size: 14px; margin: 0; }
+    pre { margin: 14px 0 22px; background: #07090c; border: 1px solid var(--border-strong); border-radius: 10px; padding: 15px 18px; font-size: 12.5px; line-height: 1.55; color: #cbd5e1; overflow-x: auto; }
+    ul { margin: 0 0 18px; padding-left: 20px; color: var(--muted); font-size: 15.5px; }
+    li { margin-bottom: 8px; }
+    strong { color: var(--ink); }
+    .cta-box { margin-top: 36px; padding: 24px; border-radius: 12px; background: linear-gradient(180deg, rgba(14,165,110,0.12) 0%, var(--surface) 100%); border: 1px solid rgba(14,165,110,0.4); display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 10px 18px; border-radius: 8px; background: var(--accent); color: #05110c; font-weight: 700; font-size: 14px; }
+    .btn:hover { text-decoration: none; background: #14b87a; }
+    footer { border-top: 1px solid var(--border); padding: 28px 0; color: var(--muted); font-size: 13px; }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      .nav { padding: 10px 16px; height: auto; min-height: 58px; gap: 12px; }
+      .nav-links { flex-wrap: wrap; justify-content: flex-end; gap: 6px 12px; font-size: 12.5px; }
+      .nav-links a { white-space: nowrap; }
+      main { padding: 36px 0 56px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="/" aria-label="Home" style="display:inline-flex;align-items:center;"><img src="/logo.png" alt="Vouchard logo" width="36" height="36" style="display:block;object-fit:contain;" /></a>
+      <nav class="nav-links">
+        <a href="/features.html">Features</a>
+        <a href="/case-study.html">Case Study</a>
+        <a href="/blog.html" class="active">Blog</a>
+        <a href="/docs.html">Docs</a>
+        <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a href="/about.html">About</a>
+        <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="article-wrap">
+        <nav aria-label="Breadcrumb" class="breadcrumb">
+          <a href="/">Home</a><span>/</span><a href="/blog.html">Blog</a><span>/</span><span aria-current="page">Post-Merge Drift</span>
+        </nav>
+        <span class="eyebrow">Engineering Velocity · CI Architecture</span>
+        <h1>Why We Never Gate Pull Requests (And Why Post-Merge Drift Wins)</h1>
+        <div class="meta-row">
+          <span class="pill pill-green">CI / CD &amp; Governance</span>
+          <span class="pill">4 min read</span>
+          <span>Published Dec 20, 2026</span>
+        </div>
+        <p class="lead">
+          Every engineering team that tries to block pull requests when documentation drifts ends up turning the check off within a month. Here is why Vouchard observes post-merge instead.
+        </p>
+
+        <h2>1. Documentation Gates Get Disabled Under Deadline Pressure</h2>
+        <p>
+          Picture a Friday incident or a quarter-end data fix. An engineer updates a SQL filter in <code>fct_mrr.sql</code>, all unit and schema tests pass, and a bot blocks the merge because a <code>schema.yml</code> description still mentions an old threshold. What happens next? Either an admin force-merges, or the team deletes the CI check.
+        </p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>PR-Gating Reality</h3>
+            <p>Slows down hotfixes, frustrates engineers, and leads to teams disabling doc checks completely.</p>
+          </div>
+          <div class="card card-accent">
+            <h3>Post-Merge Reality</h3>
+            <p>Zero merge friction. Drift is recorded in the ledger asynchronously, and <code>vow mcp</code> stops serving stale claims.</p>
+          </div>
+        </div>
+
+        <h2>2. Post-Merge Diffs Are Exact and Non-Blocking</h2>
+        <p>
+          On every push to <code>main</code>, Vouchard's GitHub Action compares the compiled dbt manifest of <code>HEAD~1</code> against <code>HEAD</code> using <code>sqlglot</code> AST hashing:
+        </p>
+        <pre>on:
+  push:
+    branches: [main]
+
+# Compiles HEAD~1 and HEAD manifests, then runs:
+vow drift --before /tmp/prev_manifest.json --after /tmp/current_manifest.json</pre>
+        <p>
+          When a numeric threshold, column schema, or upstream dependency shifts, Vouchard marks the linked claim <code>stale</code> and logs the contradiction to the owner's inbox — without blocking the deploy pipeline.
+        </p>
+
+        <h2>3. Protect AI Agents Immediately, Fix Docs Calmly</h2>
+        <p>
+          Even before the claim owner reviews the contradiction, <code>vow mcp</code> excludes <code>stale</code> and <code>conflicted</code> claims from AI assistants. Your engineers ship at full speed, and Enterprise Claude never hallucinates from outdated docs.
+        </p>
+
+        <div class="cta-box">
+          <div>
+            <h3 style="margin:0 0 4px;">Add non-blocking post-merge drift to your repo</h3>
+            <p style="margin:0; font-size:14px; color:var(--muted);">Works with GitHub Actions + <code>pip install vouchard</code>.</p>
+          </div>
+          <a href="/docs.html" class="btn">Setup Guide</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:12px;"><img src="/logo.png" alt="Vouchard logo" width="24" height="24" style="display:block;object-fit:contain;" /><span>Apache 2.0 · Free, Self-Hosted &amp; BYO-LLM</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:18px;">
+        <a href="/">Home</a><a href="/features.html">Features</a><a href="/case-study.html">Case Study</a><a href="/blog.html">Blog</a><a href="/docs.html">Docs</a><a href="/about.html">About</a><a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a><a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

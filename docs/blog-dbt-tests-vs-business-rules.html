@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dbt test Passed, So Why Were the Numbers Wrong? | Vouchard</title>
+  <meta name="description" content="Why schema tests (unique, not_null, accepted_values) cannot catch business-logic drift against PRDs — and how AST claim verification closes the gap." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#090b0e" />
+  <link rel="canonical" href="https://vouchard.com/blog-dbt-tests-vs-business-rules.html" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Vouchard" />
+  <meta property="og:url" content="https://vouchard.com/blog-dbt-tests-vs-business-rules.html" />
+  <meta property="og:title" content="dbt test Passed, So Why Were the Numbers Wrong?" />
+  <meta property="og:description" content="The blind spot between structural dbt tests and semantic business rules from PRDs." />
+  <meta property="og:image" content="https://vouchard.com/logo.png" />
+
+  <style>
+    :root {
+      --bg: #090b0e; --surface: #11151b; --surface-2: #171c24;
+      --border: rgba(255,255,255,0.08); --border-strong: rgba(255,255,255,0.14);
+      --ink: #f4f6f8; --muted: #93a0b2; --accent: #0ea56e;
+    }
+    * { box-sizing: border-box; }
+    html, body { scroll-behavior: smooth; overflow-x: hidden; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre { font-family: "SF Mono", Consolas, "Liberation Mono", Menlo, monospace; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+    .article-wrap { max-width: 820px; }
+    header { position: sticky; top: 0; z-index: 30; background: rgba(9,11,14,0.85); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+    .nav { max-width: 1140px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover, .nav-links a.active { color: var(--ink); text-decoration: none; }
+    .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .breadcrumb a { color: var(--muted); }
+    .breadcrumb a:hover { color: var(--ink); text-decoration: none; }
+    .breadcrumb span[aria-current="page"] { color: var(--ink); font-weight: 600; }
+    main { padding: 36px 0 72px; }
+    .eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+    h1 { font-size: clamp(28px, 4vw, 42px); letter-spacing: -0.025em; line-height: 1.15; margin: 0 0 14px; }
+    h2 { font-size: 22px; letter-spacing: -0.015em; margin: 36px 0 10px; color: var(--ink); }
+    h3 { font-size: 16px; margin: 0 0 6px; }
+    p { color: var(--muted); font-size: 15.5px; margin: 0 0 16px; }
+    .lead { font-size: 17px; color: #cbd5e1; margin-bottom: 26px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 28px; font-size: 12.5px; color: var(--muted); }
+    .pill { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border-strong); color: #cbd5e1; font-weight: 600; }
+    .pill-green { background: rgba(14,165,110,0.14); border-color: rgba(14,165,110,0.4); color: #34d399; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0 26px; }
+    .card { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; padding: 18px 20px; }
+    .card-accent { background: linear-gradient(180deg, rgba(14,165,110,0.12) 0%, var(--surface) 100%); border-color: rgba(14,165,110,0.42); }
+    .card p { font-size: 14px; margin: 0; }
+    pre { margin: 14px 0 22px; background: #07090c; border: 1px solid var(--border-strong); border-radius: 10px; padding: 15px 18px; font-size: 12.5px; line-height: 1.55; color: #cbd5e1; overflow-x: auto; }
+    strong { color: var(--ink); }
+    .cta-box { margin-top: 36px; padding: 24px; border-radius: 12px; background: linear-gradient(180deg, rgba(14,165,110,0.12) 0%, var(--surface) 100%); border: 1px solid rgba(14,165,110,0.4); display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+    .btn { display: inline-block; padding: 10px 18px; border-radius: 8px; background: var(--accent); color: #05110c; font-weight: 700; font-size: 14px; }
+    .btn:hover { text-decoration: none; background: #14b87a; }
+    footer { border-top: 1px solid var(--border); padding: 28px 0; color: var(--muted); font-size: 13px; }
+    .footer-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+    @media (max-width: 760px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+      .nav { padding: 10px 16px; height: auto; min-height: 58px; gap: 12px; }
+      .nav-links { flex-wrap: wrap; justify-content: flex-end; gap: 6px 12px; font-size: 12.5px; }
+      .nav-links a { white-space: nowrap; }
+      main { padding: 36px 0 56px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="/" aria-label="Home" style="display:inline-flex;align-items:center;"><img src="/logo.png" alt="Vouchard logo" width="36" height="36" style="display:block;object-fit:contain;" /></a>
+      <nav class="nav-links">
+        <a href="/features.html">Features</a>
+        <a href="/case-study.html">Case Study</a>
+        <a href="/blog.html" class="active">Blog</a>
+        <a href="/docs.html">Docs</a>
+        <a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+        <a href="/about.html">About</a>
+        <a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="article-wrap">
+        <nav aria-label="Breadcrumb" class="breadcrumb">
+          <a href="/">Home</a><span>/</span><a href="/blog.html">Blog</a><span>/</span><span aria-current="page">dbt Tests vs Business Rules</span>
+        </nav>
+        <span class="eyebrow">Data Quality · Analytics Engineering</span>
+        <h1><code>dbt test</code> Passed, So Why Were the Numbers Wrong?</h1>
+        <div class="meta-row">
+          <span class="pill pill-green">SQL AST &amp; Semantics</span>
+          <span class="pill">4 min read</span>
+          <span>Published Dec 20, 2026</span>
+        </div>
+        <p class="lead">
+          Your CI pipeline is green. Every <code>unique</code>, <code>not_null</code>, and <code>relationships</code> test passed. Yet Finance and Growth are staring at two completely different ARR numbers.
+        </p>
+
+        <h2>1. Structural Tests Don't Know What Your PRD Says</h2>
+        <p>
+          dbt schema tests verify data <em>shape</em> — primary keys aren't null, foreign keys join, enum values match. They have no idea whether <code>acv_usd &gt;= 20000</code> in <code>fct_mrr.sql</code> violates Finance's PRD rule of <code>&gt;= $25,000</code>, or whether <code>days_since_order &lt;= 60</code> contradicts the documented <code>90-day</code> active customer definition.
+        </p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>What <code>dbt test</code> Checks</h3>
+            <p>Nullability, uniqueness, referential integrity, and column value sets.</p>
+          </div>
+          <div class="card card-accent">
+            <h3>What Vouchard Checks</h3>
+            <p>Whether documented business thresholds (<span class="mono">90d</span>, <span class="mono">$25k</span>, <span class="mono">30%</span>) still match the compiled SQL AST.</p>
+          </div>
+        </div>
+
+        <h2>2. Catching Silent Threshold Drift Deterministically</h2>
+        <p>
+          Vouchard parses both the prose claim and the SQL model via <code>sqlglot</code> — extracting duration filters, <code>datediff</code>/<code>dateadd</code> expressions, dollar thresholds, and percentages at zero LLM cost:
+        </p>
+        <pre>$ vow verify C-1009 --dir claims --manifest target/manifest.json
+  C-1009  Active MRR subscriptions; Enterprise tier requires ACV &gt;= $25000.
+  CONFLICT: claim says 25000.0, artifact says 20000.0</pre>
+        <p>
+          Instead of discovering a 20% reporting error at the end of the quarter, Vouchard flags the exact mismatch the moment the code merges.
+        </p>
+
+        <div class="cta-box">
+          <div>
+            <h3 style="margin:0 0 4px;">See the 90d vs 60d walkthrough</h3>
+            <p style="margin:0; font-size:14px; color:var(--muted);">Full step-by-step trace from PRD extraction to BI protection.</p>
+          </div>
+          <a href="/case-study.html" class="btn">Read Case Study</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div style="display:flex;align-items:center;gap:12px;"><img src="/logo.png" alt="Vouchard logo" width="24" height="24" style="display:block;object-fit:contain;" /><span>Apache 2.0 · Free, Self-Hosted &amp; BYO-LLM</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:18px;">
+        <a href="/">Home</a><a href="/features.html">Features</a><a href="/case-study.html">Case Study</a><a href="/blog.html">Blog</a><a href="/docs.html">Docs</a><a href="/about.html">About</a><a href="https://github.com/vouchard-com/vouchard/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a><a href="https://github.com/vouchard-com/vouchard" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
