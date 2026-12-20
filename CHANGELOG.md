@@ -2,6 +2,12 @@
 
 All notable changes to Vouchard will be documented in this file.
 
+## [0.1.8] - 2026-12-20
+
+### Added & Improved
+- **OpenAI-compatible `custom` LLM provider (`llm/adapter.py`)**: `config_from_env()` now accepts `VOUCHARD_LLM_PROVIDER=custom` (or `openai-compatible`) alongside `VOUCHARD_LLM_BASE_URL` for Groq, Gemini, OpenRouter, and other OpenAI-compatible endpoints.
+- **Compiled SQL parsing for Jinja macros (`parser.py`)**: `parse_manifest()` now prefers `compiled_code` (when present) for SQL hashing and numeric conflict detection while still extracting `ref()` / `source()` lineage from `raw_code`.
+
 ## [0.1.7] - 2026-12-19
 
 ### Improved

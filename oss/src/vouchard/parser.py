@@ -34,6 +34,7 @@ def parse_manifest(json_data: dict) -> ParseResult:
             continue
 
         raw = node.get("raw_code") or node.get("compiled_code") or ""
+        sql_code = node.get("compiled_code") or node.get("raw_code") or ""
         refs = sorted(set(_REF_RE.findall(raw)))
         sources = [{"source": a, "table": b} for a, b in _SRC_RE.findall(raw)]
 
@@ -42,7 +43,7 @@ def parse_manifest(json_data: dict) -> ParseResult:
                 type=rt,
                 external_id=uid,
                 name=node.get("name") or uid,
-                raw_code=raw,
+                raw_code=sql_code,
                 columns=list((node.get("columns") or {}).keys()),
                 description=node.get("description"),
                 meta=node.get("meta"),
