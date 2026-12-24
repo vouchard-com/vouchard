@@ -157,3 +157,18 @@ def test_vow_extract_without_adapter_exits_1(tmp_path: Path, monkeypatch):
     doc.write_text("Active customer = ordered in 90 days", encoding="utf-8")
     res = runner.invoke(app, ["extract", "--from", str(doc)])
     assert res.exit_code == 1
+
+
+def test_vow_drift_detailed_report_shows_old_new(tmp_path: Path):
+    claims_dir = tmp_path / "claims"
+    runner.invoke(app, ["ingest", "--from", str(FIXTURES / "schema.base.yml"), "--out", str(claims_dir)])
+    res = runner.invoke(app, ["drift", "--before", str(FIXTURES / "manifest.base.json"), "--after", str(FIXTURES / "manifest.numeric-change.json"), "--claims", str(claims_dir)])
+    assert res.exit_code == 1
+    out = res.stdout + (res.stderr or "")
+    assert "Vouchard drift report" in out
+    assert "Old:" in out
+    assert "New:" in out
+    assert "90" in out
+    assert "60" in out
+    assert "vow verify" in out
+
