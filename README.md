@@ -1,3 +1,18 @@
+# Vouchard
+
+**The verification layer for AI-written dbt documentation.**
+Turn every `schema.yml` description into an owned, dated, verified claim — and flag it the moment the SQL or definition under it changes.
+
+## See it in 2 minutes
+
+pip install vouchard
+vow ingest --from models/schema.yml --out claims/
+vow drift --before target/manifest.before.json --after target/manifest.json --claims claims/
+
+When SQL changes 90 days to 60 days but description still says 90, report shows Claim C-1001, Model model.fct_orders, Column days_since_order, Old: 90, New: 60, Action: vow verify C-1001.
+
+No dashboard, no LLM, no account needed for the CLI. Self-hosting and MCP are below.
+
 <p>
   <img src="docs/logo.png" alt="Vouchard" width="48" />
 </p>
